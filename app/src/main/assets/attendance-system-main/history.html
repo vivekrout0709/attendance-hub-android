@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111a29">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Attendance History</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg">
+<header><h1>📜 Attendance History</h1><button class="logout-btn" onclick="logout()">Logout</button></header>
+<div class="history-page">
+  <div class="history-top"><div><h2 id="studentName" class="history-title">Attendance History</h2><p id="sectionLabel" class="history-count"></p><p id="historyCount" class="history-count">Loading...</p></div><a href="attendance.html" class="back-btn">← Back</a></div>
+  <div id="historyBox" class="history-list"><div class="empty">Loading attendance history...</div></div>
+</div>
+<div class="made-by">© 2026 Made by <b>VIVEK™</b></div>
+<script type="module" src="js/history.js"></script>
+<script>async function logout(){localStorage.clear(); try { const {auth}=await import("js/firebase.js"); const {signOut}=await import("https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js"); await signOut(auth); } catch(e) { console.error(e); } location.replace("index.html"); }</script>
+<script src="js/pwa.js" defer></script>
+</body></html>

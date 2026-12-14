@@ -1,0 +1,9 @@
+Attendance Hub Android Studio source package
+Package ID: com.vivek.attendancehub
+Version: 1.0.0
+Min Android: 7.0 (API 24)
+Compile/Target SDK: 36
+Android Gradle Plugin: 8.13.2
+Gradle: 8.13
+Java: 17
+Build type: Android WebView app shell with bundled web assets
