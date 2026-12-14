@@ -25,6 +25,76 @@
       <div id="sectionStatus" class="admin-status"></div>
     </section>
 
+    <section class="card admin-card admin-card-full attendance-adjustment-card">
+      <div class="adjustment-card-heading">
+        <div>
+          <h3>🎯 Individual Attendance Adjustment</h3>
+          <p class="admin-help">Correct a student's attended and total class counts for a selected subject. Changes appear in that student's attendance insights.</p>
+        </div>
+        <span class="adjustment-admin-tag">ADMIN ONLY</span>
+      </div>
+
+      <div class="adjustment-select-grid">
+        <div class="adjustment-field">
+          <label for="attendanceSectionSelect">Section</label>
+          <select id="attendanceSectionSelect" onchange="loadAdjustmentStudents()">
+            <option value="">Select section</option>
+          </select>
+        </div>
+        <div class="adjustment-field">
+          <label for="attendanceStudentSelect">Student</label>
+          <select id="attendanceStudentSelect" onchange="loadSelectedStudentAttendance()" disabled>
+            <option value="">Select a section first</option>
+          </select>
+        </div>
+        <div class="adjustment-field">
+          <label for="attendanceSubjectSelect">Subject</label>
+          <select id="attendanceSubjectSelect" onchange="loadSelectedSubjectCounts()" disabled>
+            <option value="">Select a student first</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="adjustmentEmpty" class="adjustment-empty" role="status">Choose a section, student and subject to edit attendance.</div>
+
+      <div id="adjustmentEditor" class="adjustment-editor" hidden>
+        <div class="adjustment-student-banner">
+          <div class="adjustment-avatar" id="adjustmentAvatar">S</div>
+          <div class="adjustment-student-copy">
+            <strong id="adjustmentStudentName">Student</strong>
+            <span id="adjustmentStudentMeta">Registration number · Section</span>
+          </div>
+          <div class="adjustment-current-percent" id="adjustmentCurrentPercent">0%</div>
+        </div>
+
+        <div class="adjustment-count-grid">
+          <div class="adjustment-field">
+            <label for="adjustedPresent">Attended classes</label>
+            <input id="adjustedPresent" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 24">
+            <small>Number of classes attended</small>
+          </div>
+          <div class="adjustment-field">
+            <label for="adjustedTotal">Total classes</label>
+            <input id="adjustedTotal" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 36">
+            <small>Number of classes conducted</small>
+          </div>
+        </div>
+
+        <div class="adjustment-preview" aria-live="polite">
+          <span>Updated attendance percentage</span>
+          <strong id="adjustmentPreview">0%</strong>
+          <div class="adjustment-progress"><span id="adjustmentProgressFill"></span></div>
+          <small id="adjustmentValidation">Enter valid class counts.</small>
+        </div>
+
+        <div class="adjustment-footer">
+          <p class="adjustment-history-note">This updates the subject summary and attendance insights. It does not create or rewrite daily attendance history entries.</p>
+          <button type="button" class="save-btn adjustment-save-btn" id="saveAdjustmentButton" onclick="saveStudentAttendance()">💾 Save attendance</button>
+        </div>
+        <p id="adjustmentStatus" class="admin-status adjustment-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="card admin-card">
       <h3>🕐 Timetable Management</h3>
       <p class="admin-help">Add subject and time for each day. Changes save to <b>timetables/{section}</b>.</p>

@@ -1,5 +1,5 @@
 import { db } from "./firebase.js";
-import { doc, getDoc, getDocs, collection, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+import { doc, getDoc, getDocs, collection, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
 const uid = localStorage.getItem("uid");
 if (!uid) { location.replace("index.html"); throw new Error("No session"); }
@@ -10,8 +10,20 @@ const sectionSelect = document.getElementById("sectionSelect");
 const timetableSection = document.getElementById("timetableSection");
 const timetableEditor = document.getElementById("timetableEditor");
 const sectionStatus = document.getElementById("sectionStatus");
+const attendanceSectionSelect = document.getElementById("attendanceSectionSelect");
+const attendanceStudentSelect = document.getElementById("attendanceStudentSelect");
+const attendanceSubjectSelect = document.getElementById("attendanceSubjectSelect");
+const adjustmentEmpty = document.getElementById("adjustmentEmpty");
+const adjustmentEditor = document.getElementById("adjustmentEditor");
+const adjustedPresentInput = document.getElementById("adjustedPresent");
+const adjustedTotalInput = document.getElementById("adjustedTotal");
+const adjustmentStatus = document.getElementById("adjustmentStatus");
+const saveAdjustmentButton = document.getElementById("saveAdjustmentButton");
 
 let currentData = {};
+let adjustmentStudents = [];
+let selectedAdjustmentStudent = null;
+let selectedAdjustmentSummary = { present: 0, total: 0 };
 
 async function verifyAdmin(){
   const snap = await getDoc(doc(db,"users",uid));
@@ -24,7 +36,7 @@ async function verifyAdmin(){
 async function loadSections(){
   const snap=await getDocs(collection(db,"timetables"));
   const sections=snap.docs.map(d=>d.id).sort((a,b)=>a.localeCompare(b));
-  [sectionSelect,timetableSection].forEach(sel=>{
+  [sectionSelect,timetableSection,attendanceSectionSelect].forEach(sel=>{
     const value=sel.value;
     sel.innerHTML='<option value="">Select section</option>';
     sections.forEach(s=>sel.insertAdjacentHTML("beforeend",`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`));
@@ -36,6 +48,237 @@ async function loadSections(){
 }
 
 function escapeHtml(v){return String(v??"").replace(/[&<>'"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[ch]));}
+
+function normalizeAttendanceSubject(name){
+  return String(name || "").split(" ")[0].trim().toUpperCase();
+}
+
+function setAdjustmentStatus(message="", type=""){
+  if(!adjustmentStatus) return;
+  adjustmentStatus.textContent=message;
+  adjustmentStatus.className=`admin-status adjustment-status${type?` status-${type}`:""}`;
+}
+
+function showAdjustmentEmpty(message){
+  if(adjustmentEmpty){adjustmentEmpty.hidden=false;adjustmentEmpty.textContent=message;}
+  if(adjustmentEditor) adjustmentEditor.hidden=true;
+}
+
+function updateAdjustmentPreview(){
+  if(!adjustedPresentInput || !adjustedTotalInput) return false;
+  const presentText=adjustedPresentInput.value.trim();
+  const totalText=adjustedTotalInput.value.trim();
+  const present=Number(presentText);
+  const total=Number(totalText);
+  const valid=presentText!=="" && totalText!=="" && Number.isSafeInteger(present) && Number.isSafeInteger(total) && present>=0 && total>=0 && present<=total;
+  const percentage=total>0 && Number.isFinite(present)?(present/total)*100:0;
+  const percentLabel=`${Math.round(percentage)}%`;
+  const preview=document.getElementById("adjustmentPreview");
+  const currentPercent=document.getElementById("adjustmentCurrentPercent");
+  const fill=document.getElementById("adjustmentProgressFill");
+  const validation=document.getElementById("adjustmentValidation");
+  const previewBox=document.querySelector(".adjustment-preview");
+  if(preview) preview.textContent=percentLabel;
+  if(currentPercent) currentPercent.textContent=percentLabel;
+  if(fill) fill.style.width=`${Math.max(0,Math.min(100,percentage))}%`;
+  if(previewBox) previewBox.classList.toggle("is-invalid",!valid);
+  if(validation){
+    validation.textContent=!presentText || !totalText
+      ? "Enter both class counts to preview the updated percentage."
+      : !Number.isSafeInteger(present) || !Number.isSafeInteger(total) || present<0 || total<0
+        ? "Use whole numbers of 0 or more."
+        : present>total
+          ? "Attended classes cannot be greater than total classes."
+          : "Counts are valid. Save to update the student's attendance insights.";
+  }
+  if(saveAdjustmentButton) saveAdjustmentButton.disabled=!valid;
+  return valid;
+}
+
+
+// =====================================================
+// INDIVIDUAL STUDENT ATTENDANCE ADJUSTMENT
+// =====================================================
+
+window.loadAdjustmentStudents=async()=>{
+  const section=attendanceSectionSelect?.value || "";
+  adjustmentStudents=[];
+  selectedAdjustmentStudent=null;
+  if(attendanceStudentSelect){
+    attendanceStudentSelect.innerHTML='<option value="">Loading students…</option>';
+    attendanceStudentSelect.disabled=true;
+  }
+  if(attendanceSubjectSelect){
+    attendanceSubjectSelect.innerHTML='<option value="">Select a student first</option>';
+    attendanceSubjectSelect.disabled=true;
+  }
+  setAdjustmentStatus("");
+  if(!section){
+    if(attendanceStudentSelect) attendanceStudentSelect.innerHTML='<option value="">Select a section first</option>';
+    showAdjustmentEmpty("Choose a section, student and subject to edit attendance.");
+    return;
+  }
+
+  showAdjustmentEmpty(`Loading students in ${section}…`);
+  try{
+    // Query only the selected section; exclude non-student profiles defensively.
+    const studentsSnap=await getDocs(query(collection(db,"users"),where("section","==",section)));
+    adjustmentStudents=studentsSnap.docs
+      .map(studentDoc=>({uid:studentDoc.id,...studentDoc.data()}))
+      .filter(student=>student.role==="student" && String(student.roll||"").trim())
+      .sort((a,b)=>String(a.name||a.roll).localeCompare(String(b.name||b.roll)));
+
+    if(!attendanceStudentSelect) return;
+    attendanceStudentSelect.innerHTML='<option value="">Select student</option>';
+    adjustmentStudents.forEach(student=>{
+      const option=document.createElement("option");
+      option.value=student.uid;
+      option.textContent=`${student.name || "Student"} · ${student.roll}`;
+      attendanceStudentSelect.appendChild(option);
+    });
+    attendanceStudentSelect.disabled=adjustmentStudents.length===0;
+
+    if(!adjustmentStudents.length){
+      showAdjustmentEmpty(`No student accounts were found in section ${section}.`);
+      return;
+    }
+
+    attendanceStudentSelect.value=adjustmentStudents[0].uid;
+    await window.loadSelectedStudentAttendance();
+  }catch(error){
+    console.error("Student list loading error:",error);
+    if(attendanceStudentSelect) attendanceStudentSelect.innerHTML='<option value="">Unable to load students</option>';
+    showAdjustmentEmpty("Unable to load students. Check Firestore permissions and try again.");
+    setAdjustmentStatus(error.message || "Unable to load students.","error");
+  }
+};
+
+window.loadSelectedStudentAttendance=async()=>{
+  const student=adjustmentStudents.find(item=>item.uid===attendanceStudentSelect?.value);
+  selectedAdjustmentStudent=student || null;
+  if(!student){
+    if(attendanceSubjectSelect){attendanceSubjectSelect.innerHTML='<option value="">Select a student first</option>';attendanceSubjectSelect.disabled=true;}
+    showAdjustmentEmpty("Select a student to load their subjects.");
+    return;
+  }
+
+  showAdjustmentEmpty(`Loading attendance for ${student.name || student.roll}…`);
+  setAdjustmentStatus("");
+  try{
+    const [summarySnap,timetableSnap]=await Promise.all([
+      getDocs(collection(db,"attendanceSummary",String(student.roll).trim(),"subjects")),
+      getDoc(doc(db,"timetables",String(student.section||attendanceSectionSelect.value).trim().toUpperCase()))
+    ]);
+
+    const subjectOptions=new Map();
+    if(timetableSnap.exists()){
+      const timetable=timetableSnap.data() || {};
+      DAYS.forEach(day=>{
+        (Array.isArray(timetable[day])?timetable[day]:[]).forEach(item=>{
+          const label=String(item?.subject||"").trim();
+          const key=normalizeAttendanceSubject(label);
+          if(key && !subjectOptions.has(key)) subjectOptions.set(key,label);
+        });
+      });
+    }
+    summarySnap.forEach(subjectDoc=>{
+      const key=normalizeAttendanceSubject(subjectDoc.id);
+      if(key && !subjectOptions.has(key)) subjectOptions.set(key,subjectDoc.id);
+    });
+
+    if(!attendanceSubjectSelect) return;
+    attendanceSubjectSelect.innerHTML='<option value="">Select subject</option>';
+    [...subjectOptions.entries()].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([key,label])=>{
+      const option=document.createElement("option");
+      option.value=key;
+      option.textContent=label===key?label:`${label} (${key})`;
+      attendanceSubjectSelect.appendChild(option);
+    });
+    attendanceSubjectSelect.disabled=subjectOptions.size===0;
+
+    const name=document.getElementById("adjustmentStudentName");
+    const meta=document.getElementById("adjustmentStudentMeta");
+    const avatar=document.getElementById("adjustmentAvatar");
+    if(name) name.textContent=student.name || "Student";
+    if(meta) meta.textContent=`${student.roll} · ${student.section || attendanceSectionSelect.value}`;
+    if(avatar) avatar.textContent=String(student.name||student.roll||"S").trim().charAt(0).toUpperCase();
+
+    if(!subjectOptions.size){
+      showAdjustmentEmpty("No subjects were found. Add subjects to this section's timetable first.");
+      return;
+    }
+    if(adjustmentEmpty) adjustmentEmpty.hidden=true;
+    if(adjustmentEditor) adjustmentEditor.hidden=false;
+    attendanceSubjectSelect.value=attendanceSubjectSelect.options[1]?.value || "";
+    await window.loadSelectedSubjectCounts();
+  }catch(error){
+    console.error("Student attendance loading error:",error);
+    showAdjustmentEmpty("Unable to load this student's attendance. Please try again.");
+    setAdjustmentStatus(error.message || "Unable to load student attendance.","error");
+  }
+};
+
+window.loadSelectedSubjectCounts=async()=>{
+  const student=selectedAdjustmentStudent;
+  const subject=attendanceSubjectSelect?.value || "";
+  if(!student || !subject){
+    showAdjustmentEmpty("Select a student and subject to edit attendance.");
+    return;
+  }
+  try{
+    const summarySnap=await getDoc(doc(db,"attendanceSummary",String(student.roll).trim(),"subjects",subject));
+    const data=summarySnap.exists()?summarySnap.data():{};
+    selectedAdjustmentSummary={
+      present:Number(data.present||0),
+      total:Number(data.total||0)
+    };
+    if(adjustedPresentInput) adjustedPresentInput.value=String(selectedAdjustmentSummary.present);
+    if(adjustedTotalInput) adjustedTotalInput.value=String(selectedAdjustmentSummary.total);
+    if(adjustmentEmpty) adjustmentEmpty.hidden=true;
+    if(adjustmentEditor) adjustmentEditor.hidden=false;
+    updateAdjustmentPreview();
+    setAdjustmentStatus(summarySnap.exists()?"Current saved counts loaded.":"No summary exists for this subject yet. Enter the starting counts.");
+  }catch(error){
+    console.error("Subject summary loading error:",error);
+    setAdjustmentStatus(error.message || "Unable to load subject counts.","error");
+  }
+};
+
+window.saveStudentAttendance=async()=>{
+  const student=selectedAdjustmentStudent;
+  const subject=attendanceSubjectSelect?.value || "";
+  if(!student || !subject){setAdjustmentStatus("Select a student and subject first.","error");return;}
+  if(!updateAdjustmentPreview()){
+    setAdjustmentStatus("Please enter valid counts. Attended classes cannot exceed total classes.","error");
+    return;
+  }
+
+  const present=Number(adjustedPresentInput.value);
+  const total=Number(adjustedTotalInput.value);
+  if(saveAdjustmentButton) saveAdjustmentButton.disabled=true;
+  setAdjustmentStatus("Saving attendance changes…");
+  try{
+    const summaryRef=doc(db,"attendanceSummary",String(student.roll).trim(),"subjects",subject);
+    await setDoc(summaryRef,{
+      present,
+      total,
+      adminAdjusted:true,
+      updatedAt:serverTimestamp(),
+      updatedBy:uid
+    },{merge:true});
+
+    selectedAdjustmentSummary={present,total};
+    updateAdjustmentPreview();
+    setAdjustmentStatus(`Saved ${present}/${total} for ${student.name || student.roll} · ${subject}.`,"success");
+  }catch(error){
+    console.error("Admin attendance update error:",error);
+    setAdjustmentStatus(error.message || "Unable to save attendance. Check Firestore permissions.","error");
+    if(saveAdjustmentButton) saveAdjustmentButton.disabled=false;
+  }
+};
+
+adjustedPresentInput?.addEventListener("input",updateAdjustmentPreview);
+adjustedTotalInput?.addEventListener("input",updateAdjustmentPreview);
 
 window.syncSectionSelectors=()=>{
   if(timetableSection.value) sectionSelect.value=timetableSection.value;
@@ -57,6 +300,7 @@ window.saveSection=async()=>{
   sectionSelect.value=section;timetableSection.value=section;currentData={};
   await loadTimetable(); await loadSections();
   sectionSelect.value=section;timetableSection.value=section;
+  if(attendanceSectionSelect){attendanceSectionSelect.value=section;await window.loadAdjustmentStudents();}
 };
 
 window.deleteSection=async()=>{
@@ -66,6 +310,7 @@ window.deleteSection=async()=>{
   await deleteDoc(doc(db,"timetables",section));
   currentData={}; timetableEditor.innerHTML=""; sectionName.value="";
   await loadSections();
+  await window.loadAdjustmentStudents();
   alert(`Section ${section} deleted.`);
 };
 
@@ -143,4 +388,14 @@ window.deleteHoliday=async()=>{
   alert("Holiday deleted.");
 };
 
-(async()=>{try{await verifyAdmin();await loadSections();renderEditor({});}catch(err){console.error(err);}})();
+(async()=>{
+  try{
+    await verifyAdmin();
+    await loadSections();
+    renderEditor({});
+    if(attendanceSectionSelect && !attendanceSectionSelect.value && attendanceSectionSelect.options.length>1){
+      attendanceSectionSelect.selectedIndex=1;
+    }
+    await window.loadAdjustmentStudents();
+  }catch(err){console.error(err);}
+})();

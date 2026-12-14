@@ -7,3 +7,5 @@ Android Gradle Plugin: 8.13.2
 Gradle: 8.13
 Java: 17
 Build type: Android WebView app shell with bundled web assets
+
+Admin feature: Individual Attendance Adjustment in admin.html. Select section > student > subject, edit attended and total classes, and save. Writes to attendanceSummary/{roll}/subjects/{subject}. Daily historical attendance entries remain unchanged.

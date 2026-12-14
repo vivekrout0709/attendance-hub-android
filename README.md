@@ -11,6 +11,12 @@ This is an Android application shell for the existing Attendance Hub website. It
 - WhatsApp support links are handed off to Android apps when available.
 - The browser PWA install prompt is disabled inside the native app to avoid duplicate install actions.
 
+## Admin attendance adjustment
+
+The bundled admin dashboard includes an **Individual Attendance Adjustment** panel. An administrator selects a section, student, and subject, then edits the attended and total class counts. It validates whole-number values and prevents the attended count from exceeding the total. It saves to the same `attendanceSummary/{roll}/subjects/{subject}` documents used by student attendance insights, so percentages and guidance refresh from the corrected counts.
+
+The adjustment is an aggregate summary correction; it does not alter date-by-date attendance documents used by Weekly Attendance and Attendance History. The Firebase project must permit an authenticated admin to list students in the selected section and update the relevant summary documents. Enforce admin-only writes in Firestore Security Rules as well as the UI's admin-role check; the existing Firebase Console rules are not included in this source export.
+
 ## Important behaviour
 
 - Firebase Authentication and Cloud Firestore remain the data backend. The app needs an internet connection for sign-in and live attendance records.
@@ -40,7 +46,7 @@ After the project has synced successfully, use **Build → Build Bundle(s) / APK
 
 ## Build a downloadable APK with GitHub Actions (no local Android SDK required)
 
-This project includes `.github/workflows/android-apk.yml`. GitHub Actions installs Java 17, Android SDK Platform 36, and Gradle 8.13, then builds the debug APK.
+This project includes `.github/workflows/main.yml`. GitHub Actions installs Java 17, Android SDK Platform 36, and Gradle 8.13, then builds the debug APK.
 
 1. Create a new GitHub repository, for example `attendance-hub-android` (a private repository is fine).
 2. Extract this ZIP and upload **all files and folders** to the repository root. Make sure the hidden `.github` folder is included.

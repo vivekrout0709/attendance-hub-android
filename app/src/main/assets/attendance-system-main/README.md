@@ -2,6 +2,12 @@
 
 A mobile-first student attendance dashboard backed by Firebase Authentication and Cloud Firestore. The project can be installed as a Progressive Web App (PWA) from a supported browser.
 
+## Admin attendance adjustments
+
+Admins can open the **Individual Attendance Adjustment** panel in `admin.html`, choose a section, student, and subject, then directly edit the student's attended and total class counts. The panel validates whole-number counts, prevents attended classes from exceeding total classes, previews the percentage, and saves to the existing `attendanceSummary/{roll}/subjects/{subject}` document. That means the student's per-subject attendance insights update without changing the Firestore data model.
+
+This adjustment updates the aggregate subject summary only. It does not create or rewrite daily attendance records under `attendance/{date}/students/{roll}/subjects/{subject}`, so historical and weekly class-by-class views remain based on their original daily records. Admin access is checked in the page using `users/{uid}.role === "admin"`; Firestore Security Rules must also restrict reads/writes appropriately on the server side.
+
 ## What's updated
 
 - Reworked the dashboard header and weekly attendance screen for phone, tablet, and desktop layouts.
