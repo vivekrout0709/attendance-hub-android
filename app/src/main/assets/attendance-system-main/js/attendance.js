@@ -283,6 +283,9 @@ async function loadSundayMsg() {
 function updateTodayAttendanceCard(subject, status, marked) {
   document.querySelectorAll(".today-class-card[data-subject-key]").forEach(card => {
     if (card.dataset.subjectKey !== subject) return;
+    card.dataset.status = marked
+      ? (String(status).toLowerCase() === "present" ? "present" : "absent")
+      : "not-marked";
     const label = card.querySelector(".attendance-status");
     if (label) label.textContent = `Status: ${marked ? status.toUpperCase() : "NOT MARKED"}`;
     const buttons = card.querySelector(".btn-row");
@@ -702,7 +705,7 @@ async function loadToday() {
       const statusText = marked ? String(attendance.status || "absent").toUpperCase() : "NOT MARKED";
 
       html.push(`
-        <div class="card today-class-card" data-subject-key="${esc(key)}">
+        <div class="card today-class-card" data-subject-key="${esc(key)}" data-status="${marked ? (String(attendance.status || "absent").toLowerCase() === "present" ? "present" : "absent") : "not-marked"}">
           <h3>${esc(c.subject)}</h3>
           <div class="time">${esc(c.time || "")}</div>
           <b class="attendance-status">Status: ${esc(statusText)}</b>
