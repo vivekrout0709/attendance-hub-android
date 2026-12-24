@@ -330,3 +330,122 @@ body.student-redesign .student-nav-item.active {
   body.student-redesign .day-chips button,
   body.student-redesign .student-nav-item { transition:none!important; }
 }
+
+
+/* Attendance Hub status semantics and high-contrast subject labels.
+   data-status is supplied by the existing attendance renderer/optimistic update. */
+.student-redesign .today-class-card {
+  border-left-width: 5px !important;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.student-redesign .today-class-card[data-status="present"] {
+  border-left-color: #23df88 !important;
+}
+.student-redesign .today-class-card[data-status="absent"] {
+  border-left-color: #ff4e70 !important;
+}
+.student-redesign .today-class-card[data-status="not-marked"],
+.student-redesign .today-class-card:not([data-status]) {
+  border-left-color: #2999ff !important;
+}
+
+/* Override the base .card h3 pale chip that made white subject names unreadable. */
+.student-redesign .today-class-card h3 {
+  display: inline-flex !important;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  margin: 0 0 7px !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: rgba(89, 57, 145, .38) !important;
+  border: 1px solid rgba(188, 148, 255, .38) !important;
+  font-size: 13px !important;
+  font-weight: 850 !important;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+.student-redesign .today-class-card[data-status="present"] h3 {
+  color: #eafff4 !important;
+  background: rgba(23, 143, 91, .23) !important;
+  border-color: rgba(44, 226, 139, .42) !important;
+}
+.student-redesign .today-class-card[data-status="absent"] h3 {
+  color: #fff0f3 !important;
+  background: rgba(170, 43, 69, .25) !important;
+  border-color: rgba(255, 91, 119, .45) !important;
+}
+.student-redesign .today-class-card[data-status="not-marked"] h3,
+.student-redesign .today-class-card:not([data-status]) h3 {
+  color: #eaf5ff !important;
+  background: rgba(34, 112, 186, .24) !important;
+  border-color: rgba(61, 164, 255, .48) !important;
+}
+
+.student-redesign .today-class-card[data-status="present"] .attendance-status {
+  color: #6af0ad !important;
+}
+.student-redesign .today-class-card[data-status="absent"] .attendance-status {
+  color: #ff8198 !important;
+}
+.student-redesign .today-class-card[data-status="not-marked"] .attendance-status {
+  color: #69bcff !important;
+}
+
+.student-redesign .today-class-card[data-status="present"] .marked-note {
+  color: #9cf5c9 !important;
+  background: rgba(25, 167, 104, .16) !important;
+  border-color: rgba(53, 230, 145, .38) !important;
+}
+.student-redesign .today-class-card[data-status="absent"] .marked-note {
+  color: #ffabb9 !important;
+  background: rgba(192, 50, 78, .16) !important;
+  border-color: rgba(255, 87, 116, .4) !important;
+}
+.student-redesign .today-class-card .present-btn {
+  color: #eafff3 !important;
+  background: rgba(15, 150, 88, .2) !important;
+  border-color: rgba(47, 223, 139, .64) !important;
+}
+.student-redesign .today-class-card .absent-btn {
+  color: #fff0f3 !important;
+  background: rgba(183, 45, 74, .2) !important;
+  border-color: rgba(255, 83, 116, .64) !important;
+}
+
+/* Keep the date/time and weather row visible above today's classes. */
+.student-redesign .hub-datetime-card,
+.student-redesign .hub-datetime-row,
+.student-redesign .hub-weather-strip {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* The app title bar is intentionally removed; the greeting is the first app surface. */
+.student-redesign .student-shell {
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+}
+.student-redesign .hub-copyright {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px 14px;
+  margin: 4px auto 12px;
+  color: rgba(211, 200, 239, .82);
+  font-size: 11px;
+  letter-spacing: .25px;
+  text-align: center;
+}
+.student-redesign .hub-copyright strong {
+  color: #d99cff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-shadow: 0 0 12px rgba(182, 83, 255, .35);
+}
