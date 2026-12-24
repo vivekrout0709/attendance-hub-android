@@ -25,6 +25,7 @@ function formatDate(value) {
   });
 }
 function statusClass(value) { return value === "present" ? "history-present" : "history-absent"; }
+function getAttendanceUnits(subject) { return /\\(PR\\)\\s*$/i.test(String(subject || "").trim()) ? 3 : 1; }
 function esc(value) {
   return String(value ?? "").replace(/[&<>'"]/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
@@ -124,7 +125,8 @@ async function loadHistoryRecords() {
 }
 
 function render(history) {
-  historyCount.innerText = `${history.length} recorded class${history.length === 1 ? "" : "es"}`;
+  const classUnits = history.reduce((sum, item) => sum + getAttendanceUnits(item.subject), 0);
+  historyCount.innerText = `${classUnits} recorded class${classUnits === 1 ? "" : "es"}`;
   if (!history.length) {
     historyBox.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><h3>No attendance history</h3><p>Your marked classes will appear here.</p></div>`;
     return;
