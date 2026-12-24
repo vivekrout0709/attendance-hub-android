@@ -1,5 +1,6 @@
 import { db } from "./firebase.js";
-import { doc, getDoc, getDocs, collection, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+import { readCache, writeCache, clearCache } from "./cache.js";
+import { doc, getDoc, getDocs, collection, setDoc, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
 const uid = localStorage.getItem("uid");
 if (!uid) { location.replace("index.html"); throw new Error("No session"); }
@@ -34,8 +35,12 @@ async function verifyAdmin(){
 }
 
 async function loadSections(){
-  const snap=await getDocs(collection(db,"timetables"));
-  const sections=snap.docs.map(d=>d.id).sort((a,b)=>a.localeCompare(b));
+  let sections=readCache("sections",5*60*1000);
+  if(!sections){
+    const snap=await getDocs(collection(db,"timetables"));
+    sections=snap.docs.map(d=>d.id).sort((a,b)=>a.localeCompare(b));
+    writeCache("sections",sections);
+  }
   [sectionSelect,timetableSection,attendanceSectionSelect].forEach(sel=>{
     const value=sel.value;
     sel.innerHTML='<option value="">Select section</option>';
@@ -122,11 +127,10 @@ window.loadAdjustmentStudents=async()=>{
   showAdjustmentEmpty(`Loading students in ${section}…`);
   try{
     // Query only the selected section; exclude non-student profiles defensively.
-    const studentsSnap=await getDocs(query(collection(db,"users"),where("section","==",section)));
+    const studentsSnap=await getDocs(query(collection(db,"users"),where("section","==",section),orderBy("name","asc")));
     adjustmentStudents=studentsSnap.docs
       .map(studentDoc=>({uid:studentDoc.id,...studentDoc.data()}))
-      .filter(student=>student.role==="student" && String(student.roll||"").trim())
-      .sort((a,b)=>String(a.name||a.roll).localeCompare(String(b.name||b.roll)));
+      .filter(student=>student.role==="student" && String(student.roll||"").trim());
 
     if(!attendanceStudentSelect) return;
     attendanceStudentSelect.innerHTML='<option value="">Select student</option>';
@@ -165,14 +169,20 @@ window.loadSelectedStudentAttendance=async()=>{
   showAdjustmentEmpty(`Loading attendance for ${student.name || student.roll}…`);
   setAdjustmentStatus("");
   try{
-    const [summarySnap,timetableSnap]=await Promise.all([
+    const timetableSectionKey=String(student.section||attendanceSectionSelect.value).trim().toUpperCase();
+    let timetableData=readCache(`timetable:${timetableSectionKey}`,5*60*1000);
+    const [summarySnap,timetableSnapshot]=await Promise.all([
       getDocs(collection(db,"attendanceSummary",String(student.roll).trim(),"subjects")),
-      getDoc(doc(db,"timetables",String(student.section||attendanceSectionSelect.value).trim().toUpperCase()))
+      timetableData ? Promise.resolve(null) : getDoc(doc(db,"timetables",timetableSectionKey))
     ]);
+    if(!timetableData){
+      timetableData=timetableSnapshot?.exists()?timetableSnapshot.data():null;
+      if(timetableData) writeCache(`timetable:${timetableSectionKey}`,timetableData);
+    }
 
     const subjectOptions=new Map();
-    if(timetableSnap.exists()){
-      const timetable=timetableSnap.data() || {};
+    if(timetableData){
+      const timetable=timetableData || {};
       DAYS.forEach(day=>{
         (Array.isArray(timetable[day])?timetable[day]:[]).forEach(item=>{
           const label=String(item?.subject||"").trim();
@@ -295,6 +305,8 @@ window.saveSection=async()=>{
   }else{
     const empty={}; DAYS.forEach(day=>empty[day]=[]);
     await setDoc(ref,{...empty,updatedAt:new Date(),updatedBy:uid});
+    clearCache("sections");
+    clearCache(`timetable:${section}`);
     alert(`Section ${section} created.`);
   }
   sectionSelect.value=section;timetableSection.value=section;currentData={};
@@ -308,6 +320,8 @@ window.deleteSection=async()=>{
   if(!section){alert("Select a section first");return;}
   if(!confirm(`Delete timetable section ${section}? Existing student profiles will keep their section.`)) return;
   await deleteDoc(doc(db,"timetables",section));
+  clearCache("sections");
+  clearCache(`timetable:${section}`);
   currentData={}; timetableEditor.innerHTML=""; sectionName.value="";
   await loadSections();
   await window.loadAdjustmentStudents();
@@ -351,6 +365,7 @@ window.saveTimetable=async()=>{
     })).filter(x=>x.subject);
   }
   await setDoc(doc(db,"timetables",section),{...data,updatedAt:new Date(),updatedBy:uid},{merge:true});
+  writeCache(`timetable:${section}`,{...data,updatedAt:new Date(),updatedBy:uid});
   currentData=data; alert(`Timetable saved for ${section}.`);
 };
 
@@ -374,6 +389,7 @@ window.saveHoliday=async()=>{
   if(mode==='range' && (!end || end<start)){alert("Select a valid end date");return;}
   const dates=mode==='range'?dateList(start,end):[start];
   for(const date of dates){await setDoc(doc(db,"holidays",date),{type:"single",reason,createdBy:uid,createdAt:new Date()});}
+  clearCache("holidays");
   alert(mode==='range'?`Holiday saved for ${dates.length} days.`:"Holiday saved!");
 };
 
@@ -385,6 +401,7 @@ window.deleteHoliday=async()=>{
   if(mode==='range' && (!end || end<start)){alert("Select a valid end date");return;}
   const dates=mode==='range'?dateList(start,end):[start];
   for(const date of dates) await deleteDoc(doc(db,"holidays",date));
+  clearCache("holidays");
   alert("Holiday deleted.");
 };
 
