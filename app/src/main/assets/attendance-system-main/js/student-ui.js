@@ -74,6 +74,13 @@
     if (percentLabel) percentLabel.textContent = percent === null ? "—" : percent + "%";
     if (detail) detail.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
 
+    const attendanceRing = $("attendanceRing");
+    const attendancePercent = $("attendancePercent");
+    const attendanceUnits = $("attendanceTotalUnits");
+    if (attendanceRing && percent !== null) attendanceRing.style.setProperty("--progress", percent + "%");
+    if (attendancePercent) attendancePercent.textContent = percent === null ? "—" : percent + "%";
+    if (attendanceUnits) attendanceUnits.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
+
     const preview = $("homeSubjectPreview");
     if (!preview) return;
     preview.replaceChildren();
