@@ -640,3 +640,335 @@ body.student-redesign {
 /* Keep the animated sky behind all interactive app content. */
 .student-redesign .hub-weather-scene { z-index: 0; }
 .student-redesign .student-shell { position: relative; z-index: 1; }
+
+
+/* ==========================================================
+   APPROVED ATTENDANCE HUB 3.0 PRODUCT UI
+   Compact cards, full dynamic subject list, male/female artwork,
+   no floating support overlay, native-feeling fixed navigation.
+   Firebase and attendance logic intentionally remain untouched.
+   ========================================================== */
+.student-redesign .student-shell {
+  width:min(100%,760px);
+  padding:12px 14px calc(112px + env(safe-area-inset-bottom,0));
+}
+.student-redesign .student-topbar {
+  align-items:center;
+  padding:5px 2px 12px;
+  gap:10px;
+}
+.student-redesign .student-brand { gap:10px; }
+.student-redesign .student-brand-mark {
+  width:44px;height:44px;flex-basis:44px;border-radius:14px;font-size:23px;
+}
+.student-redesign .student-brand h1 {font-size:17px;letter-spacing:-.35px;}
+.student-redesign .student-brand p {font-size:10px;margin-top:3px;}
+.student-redesign .student-header-actions {display:flex;align-items:center;gap:11px;}
+.student-redesign .student-notice-shortcut {
+  position:relative;width:36px;height:36px;display:grid;place-items:center;
+  border:0;border-radius:12px;background:rgba(145,95,222,.12);
+  color:#f0d7ff;font-size:23px;cursor:pointer;
+}
+.student-redesign .student-notice-shortcut i {
+  position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;
+  background:#ff608d;box-shadow:0 0 8px rgba(255,96,141,.65);
+}
+.student-redesign .student-profile-shortcut {
+  padding:2px;border-radius:50%;width:42px;height:42px;overflow:hidden;
+}
+.student-redesign .student-avatar {
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%;
+  border:2px solid #17162d;border-radius:50%;background:#21183d;
+}
+.student-redesign .welcome-hero {
+  min-height:154px;padding:18px 17px 15px;border-radius:23px;
+  background:
+    radial-gradient(circle at 79% 24%,rgba(219,195,255,.25),transparent 5rem),
+    linear-gradient(115deg,#2b115d 0%,#30136b 48%,#192b5c 100%);
+  box-shadow:0 11px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.17);
+}
+.student-redesign .hero-copy {max-width:65%;}
+.student-redesign .hero-kicker {font-size:9px;letter-spacing:1.6px;margin-bottom:6px;}
+.student-redesign #welcomeName {font-size:clamp(25px,6.3vw,32px);letter-spacing:-.9px;}
+.student-redesign .hero-subtitle {font-size:11px;line-height:1.35;margin:7px 0 10px;max-width:225px;}
+.student-redesign .hero-section-pill {min-height:25px;padding:4px 9px;font-size:9px;}
+.student-redesign .hero-artwork {
+  right:2px;bottom:0;width:43%;height:100%;display:block;overflow:hidden;
+}
+.student-redesign .hero-sky-orb {right:30px;top:12px;width:35px;height:35px;}
+.student-redesign .hero-mascot {
+  position:absolute;right:-2px;bottom:-7px;width:100%;height:100%;
+  object-fit:contain;object-position:right bottom;filter:drop-shadow(0 8px 15px rgba(0,0,0,.34));
+}
+.student-redesign.theme-day .welcome-hero {
+  background:
+    radial-gradient(circle at 82% 22%,rgba(255,213,125,.24),transparent 5rem),
+    linear-gradient(115deg,#2c1b75 0%,#25477e 55%,#1b386a 100%);
+  border-color:rgba(155,174,255,.46);
+}
+.student-redesign.theme-night .welcome-hero {
+  background:
+    radial-gradient(circle at 80% 22%,rgba(197,181,255,.22),transparent 5rem),
+    linear-gradient(115deg,#260e59 0%,#24104d 52%,#111a42 100%);
+}
+.student-redesign .hub-datetime-card {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  margin-top:9px;padding:9px 11px;border-radius:16px;min-height:58px;
+  background:rgba(22,19,49,.92);border:1px solid rgba(170,124,238,.25);
+  box-shadow:0 7px 18px rgba(0,0,0,.13);
+}
+.student-redesign .hub-datetime-row {display:flex;align-items:center;gap:8px;min-width:0;}
+.student-redesign .hub-datetime-icon {
+  width:29px;height:29px;flex:0 0 29px;border-radius:9px;font-size:17px;
+}
+.student-redesign .hub-datetime-copy small {font-size:7px;letter-spacing:1px;}
+.student-redesign .hub-datetime-copy p {font-size:10px;margin-top:3px;white-space:nowrap;}
+.student-redesign .hub-live-indicator {padding:4px 5px;font-size:7px;gap:4px;}
+.student-redesign .hub-weather-strip {
+  display:flex;align-items:center;gap:5px;min-width:0;margin:0;padding:0;border:0;
+}
+.student-redesign .hub-weather-icon {
+  width:27px;height:27px;flex-basis:27px;border:0;background:transparent;font-size:19px;
+}
+.student-redesign .hub-weather-copy {gap:1px;}
+.student-redesign .hub-weather-copy strong {font-size:13px;}
+.student-redesign .hub-weather-copy small {font-size:8px;max-width:56px;overflow:hidden;text-overflow:ellipsis;}
+.student-redesign .hub-weather-place {font-size:7px;margin-left:0;}
+.student-redesign .hub-weather-source {display:none;}
+.student-redesign .hub-section {margin-top:15px;}
+.student-redesign .hub-section-heading {margin-bottom:8px;gap:8px;}
+.student-redesign .hub-section-heading h2 {font-size:15px;letter-spacing:-.2px;}
+.student-redesign .hub-section-heading p {font-size:9px;margin-top:3px;}
+.student-redesign .hub-text-button {font-size:10px;padding:6px 1px;}
+.student-redesign #today {
+  display:grid;grid-template-columns:1fr;gap:6px;
+}
+.student-redesign .today-class-card {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title actions" "time actions" "status status";
+  align-items:center;column-gap:8px;row-gap:2px;
+  min-height:66px;padding:9px 9px 8px 12px!important;margin:0!important;
+  border-radius:15px!important;border:1px solid rgba(151,120,224,.22)!important;
+  border-left:3px solid #8e47ec!important;
+  background:linear-gradient(110deg,rgba(32,24,58,.97),rgba(18,19,44,.97))!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.13)!important;
+}
+.student-redesign .today-class-card:nth-child(4n+1){border-left-color:#b04dff!important;}
+.student-redesign .today-class-card:nth-child(4n+2){border-left-color:#48dbe8!important;}
+.student-redesign .today-class-card:nth-child(4n+3){border-left-color:#ff70a5!important;}
+.student-redesign .today-class-card:nth-child(4n){border-left-color:#a66cff!important;}
+.student-redesign .today-class-card h3 {
+  grid-area:title;margin:0!important;color:#fff!important;font-size:13px!important;font-weight:800;
+}
+.student-redesign .today-class-card .time {
+  grid-area:time;margin:0!important;color:#bcb5d2!important;font-size:9px!important;
+}
+.student-redesign .today-class-card .attendance-status {
+  grid-area:status;margin-top:2px;color:#8f86a8!important;font-size:8px!important;font-weight:650;
+}
+.student-redesign .today-class-card .btn-row {
+  grid-area:actions;display:flex;align-items:center;gap:5px;margin:0!important;
+}
+.student-redesign .today-class-card .btn-row button {
+  min-width:63px;min-height:31px;flex:0 0 auto;padding:0 8px;border-radius:11px;
+  font-size:9px!important;font-weight:800;
+}
+.student-redesign .today-class-card .present-btn {
+  color:#eafff7!important;background:rgba(22,181,129,.19)!important;
+  border:1px solid #24d99b!important;
+}
+.student-redesign .today-class-card .absent-btn {
+  color:#ffe5ed!important;background:rgba(220,54,105,.15)!important;
+  border:1px solid #ed5682!important;
+}
+.student-redesign .today-class-card .marked-note {
+  grid-area:actions;max-width:135px;text-align:center;padding:8px 9px;
+  border-radius:11px;color:#8df2c6!important;background:rgba(27,173,123,.15)!important;
+  border:1px solid rgba(62,224,165,.34);font-size:9px;font-weight:800;
+}
+.student-redesign #summary {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+}
+.student-redesign #summary .summary-card {
+  display:flex;flex-direction:column;min-width:0;margin:0!important;padding:10px 10px 9px!important;
+  border-radius:15px!important;border:1px solid rgba(143,109,215,.25)!important;
+  background:linear-gradient(145deg,rgba(31,27,58,.98),rgba(17,20,44,.98))!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.13)!important;
+}
+.student-redesign #summary .summary-head {display:flex;align-items:center;justify-content:space-between;gap:5px;}
+.student-redesign #summary .summary-head h3 {
+  margin:0!important;color:#fff!important;font-size:11px!important;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.student-redesign #summary .attendance-badge {
+  flex:0 0 auto;padding:3px 5px;border-radius:7px;font-size:10px!important;
+  color:#fff!important;background:rgba(144,83,220,.2)!important;border:1px solid rgba(176,125,245,.22);
+}
+.student-redesign #summary .class-count,
+.student-redesign #summary .scenario-grid,
+.student-redesign #summary .target-box,
+.student-redesign #summary .percent {display:none!important;}
+.student-redesign #summary .progress {
+  height:6px!important;margin:8px 0 0!important;border-radius:20px!important;
+  background:rgba(100,82,145,.38)!important;overflow:hidden;
+}
+.student-redesign #summary .fill {
+  min-height:6px!important;height:6px!important;border-radius:20px!important;
+  background:linear-gradient(90deg,#aa36ed,#58d7ee)!important;
+}
+.student-redesign #summary .fill.green {background:linear-gradient(90deg,#22d99a,#55e4bd)!important;}
+.student-redesign #summary .fill.yellow {background:linear-gradient(90deg,#e9a849,#f3d36a)!important;}
+.student-redesign #summary .fill.red {background:linear-gradient(90deg,#e85891,#bf53ed)!important;}
+.student-redesign #summaryDetail {
+  display:grid;grid-template-columns:1fr;gap:9px;
+}
+.student-redesign #summaryDetail .summary-card {
+  margin:0!important;padding:13px!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(31,27,58,.98),rgba(17,20,44,.98))!important;
+  border:1px solid rgba(143,109,215,.25)!important;
+}
+.student-redesign #summaryDetail .summary-head h3 {font-size:13px!important;color:#fff!important;}
+.student-redesign #summaryDetail .class-count {font-size:10px!important;color:#afa5c9!important;}
+.student-redesign #summaryDetail .scenario-grid {gap:7px!important;}
+.student-redesign #summaryDetail .scenario {padding:8px!important;border-radius:10px!important;}
+.student-redesign #summaryDetail .scenario span {font-size:8px!important;}
+.student-redesign #summaryDetail .scenario strong {font-size:12px!important;}
+.student-redesign #summaryDetail .target-box {padding:9px!important;border-radius:10px!important;}
+.student-redesign #summaryDetail .target-box span,
+.student-redesign #summaryDetail .target-box strong {font-size:9px!important;}
+.student-redesign .student-panel-heading {margin-bottom:13px;}
+.student-redesign .student-panel-heading h2 {font-size:23px!important;letter-spacing:-.5px;}
+.student-redesign .student-panel-heading p {font-size:11px!important;}
+.student-redesign .hub-filter-row {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  padding:4px;border-radius:14px;background:rgba(17,14,39,.95);
+  border:1px solid rgba(156,119,218,.23);margin-bottom:10px;
+}
+.student-redesign .hub-filter {
+  min-height:34px;padding:5px 3px;border:0;border-radius:10px;
+  color:#bdb2d1;background:transparent;font-size:9px;font-weight:750;
+}
+.student-redesign .hub-filter.active {
+  color:#fff;background:linear-gradient(135deg,#a42bec,#681cc1);
+  box-shadow:0 4px 12px rgba(153,55,225,.28);
+}
+.student-redesign .weekly-section {position:relative;overflow:hidden;padding-bottom:90px!important;}
+.student-redesign .weekly-section::after {
+  content:"";position:absolute;left:-5%;right:-5%;bottom:0;height:118px;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 68% 95%,rgba(173,83,255,.38),transparent 42%),
+    linear-gradient(180deg,transparent 0%,rgba(84,46,135,.16) 35%,rgba(26,21,62,.62) 100%);
+  clip-path:polygon(0 56%,10% 45%,18% 64%,30% 35%,43% 66%,56% 40%,69% 61%,82% 30%,91% 54%,100% 39%,100% 100%,0 100%);
+}
+.student-redesign .weekly-grid {position:relative;z-index:1;}
+.student-redesign .weekly-day {
+  border-radius:16px!important;background:rgba(24,20,49,.88)!important;
+  border:1px solid rgba(148,115,220,.23)!important;
+}
+.student-redesign .weekly-class {
+  border-radius:12px!important;background:rgba(31,26,60,.94)!important;
+  border-color:rgba(150,117,226,.23)!important;
+}
+.student-redesign .hub-profile-card-premium {
+  padding:16px 14px!important;border-radius:20px!important;
+  background:radial-gradient(circle at 50% 15%,rgba(163,73,232,.22),transparent 42%),
+    linear-gradient(145deg,rgba(31,25,59,.98),rgba(17,18,42,.98))!important;
+}
+.student-redesign .hub-profile-avatar-wrap {
+  width:104px;height:104px;margin:0 auto 8px;padding:4px;border-radius:50%;
+  background:linear-gradient(145deg,#e15bff,#6d29e6);
+  box-shadow:0 0 25px rgba(177,70,255,.36);
+}
+.student-redesign .hub-profile-avatar {
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;
+  border-radius:50%;border:3px solid #1b1535;background:#221a3d;
+}
+.student-redesign .hub-profile-card-premium h2 {
+  color:#fff!important;font-size:19px!important;margin:3px 0 2px!important;
+}
+.student-redesign .hub-profile-card-premium > p {margin:0 0 9px!important;font-size:10px!important;}
+.student-redesign .hub-profile-identity {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;
+  color:#f1e7ff;background:rgba(113,78,158,.18);border:1px solid rgba(162,125,220,.22);
+  border-radius:99px;font-size:9px;
+}
+.student-redesign .hub-profile-identity strong {color:#fff;}
+.student-redesign .hub-appearance-picker {margin-top:13px;padding-top:11px;border-top:1px solid rgba(160,127,214,.15);}
+.student-redesign .hub-appearance-picker > span {display:block;color:#d9c9ef;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;}
+.student-redesign .hub-appearance-options {display:flex;justify-content:center;gap:8px;margin-top:8px;}
+.student-redesign .hub-appearance-option {
+  min-width:90px;min-height:32px;padding:6px 12px;border-radius:99px;
+  color:#c9bddf;background:rgba(31,26,54,.9);border:1px solid rgba(155,121,209,.27);
+  font-size:10px;font-weight:800;
+}
+.student-redesign .hub-appearance-option.active {
+  color:#fff;background:linear-gradient(135deg,#9e30e8,#5c1cb3);
+  border-color:#c477ff;box-shadow:0 4px 14px rgba(155,58,232,.24);
+}
+.student-redesign .hub-appearance-picker small {display:block;margin-top:7px;color:#9288aa;font-size:8px;}
+.student-redesign .hub-more-menu {
+  margin-top:12px;padding:4px 12px;border-radius:17px;
+  background:rgba(23,19,48,.94);border:1px solid rgba(155,121,214,.22);
+}
+.student-redesign .hub-more-menu-item {
+  display:flex;align-items:center;gap:11px;width:100%;min-height:53px;padding:8px 0;
+  text-align:left;color:#fff;background:transparent;border:0;border-bottom:1px solid rgba(150,124,196,.13);
+}
+.student-redesign .hub-more-menu-item:last-child {border-bottom:0;}
+.student-redesign .hub-more-menu-icon {
+  width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;
+  color:#dba2ff;background:rgba(147,75,219,.17);font-size:17px;
+}
+.student-redesign .hub-more-menu-item > span:nth-child(2) {flex:1;min-width:0;}
+.student-redesign .hub-more-menu-item strong {display:block;font-size:11px;font-weight:800;}
+.student-redesign .hub-more-menu-item small {display:block;margin-top:3px;color:#a9a0bf;font-size:8px;}
+.student-redesign .hub-more-menu-item > b {color:#b99bdc;font-size:19px;font-weight:400;}
+.student-redesign .hub-whatsapp-support {
+  margin-top:10px;min-height:53px;padding:8px 12px;border-radius:15px;
+  background:linear-gradient(110deg,rgba(12,111,78,.27),rgba(28,23,54,.96));
+}
+.student-redesign .hub-whatsapp-mark {width:34px;height:34px;flex-basis:34px;}
+.student-redesign .hub-whatsapp-mark svg {width:20px;height:20px;}
+.student-redesign .hub-whatsapp-copy strong {font-size:11px;}
+.student-redesign .hub-whatsapp-copy small {font-size:8px;margin-top:2px;}
+.student-redesign .hub-whatsapp-arrow {font-size:17px;}
+.student-redesign .student-bottom-nav {
+  width:min(calc(100% - 20px),720px);bottom:calc(7px + env(safe-area-inset-bottom,0));
+  padding:6px 6px calc(7px + env(safe-area-inset-bottom,0));
+  border-radius:20px;grid-template-columns:repeat(4,minmax(0,1fr));
+  background:rgba(19,15,40,.97);border-color:rgba(174,116,249,.4);
+}
+.student-redesign .student-nav-item {min-height:51px;font-size:9px;border-radius:14px;gap:3px;}
+.student-redesign .student-nav-icon {font-size:18px;}
+.student-redesign .hub-logout-button {font-size:11px;min-height:44px;margin-top:10px;}
+.student-redesign .whatsapp {display:none!important;}
+@media(min-width:600px) {
+  .student-redesign .student-shell {padding-left:20px;padding-right:20px;}
+  .student-redesign .welcome-hero {min-height:174px;padding:21px;}
+  .student-redesign .hero-artwork {width:40%;right:10px;}
+  .student-redesign #today {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .student-redesign #summary {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .student-redesign #summaryDetail {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:380px) {
+  .student-redesign .student-shell {padding-left:11px;padding-right:11px;}
+  .student-redesign .welcome-hero {min-height:142px;padding:15px 13px;}
+  .student-redesign .hero-copy {max-width:68%;}
+  .student-redesign .hero-artwork {width:42%;right:-2px;}
+  .student-redesign #today {gap:5px;}
+  .student-redesign .today-class-card {padding:8px 7px 7px 9px!important;column-gap:5px;}
+  .student-redesign .today-class-card h3 {font-size:11px!important;}
+  .student-redesign .today-class-card .time {font-size:8px!important;}
+  .student-redesign .today-class-card .btn-row {gap:3px;}
+  .student-redesign .today-class-card .btn-row button {min-width:56px;min-height:29px;padding:0 5px;font-size:8px!important;}
+  .student-redesign .hub-datetime-card {padding:8px;gap:5px;}
+  .student-redesign .hub-datetime-copy p {font-size:9px;}
+  .student-redesign .hub-weather-place {display:none;}
+  .student-redesign #summary {gap:5px;}
+  .student-redesign #summary .summary-card {padding:8px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .student-redesign .student-notice-shortcut,
+  .student-redesign .hub-appearance-option,
+  .student-redesign .hub-more-menu-item {transition:none!important;}
+}
