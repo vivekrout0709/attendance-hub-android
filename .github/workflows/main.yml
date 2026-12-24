@@ -23,6 +23,12 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Validate JavaScript syntax
+        run: |
+          for file in app/src/main/assets/attendance-system-main/js/*.js; do
+            node --check --input-type=module < "$file"
+          done
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
