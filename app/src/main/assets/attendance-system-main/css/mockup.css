@@ -1,0 +1,332 @@
+/* Attendance Hub approved compact purple app design.
+   Visual-only layer. Day/night is driven by weather-theme.js, never by gender. */
+
+body.student-redesign[data-look] {
+  --bg:#0a0920;
+  --panel:#14122e;
+  --line:#3b2a6b;
+  --violet:#8b3dff;
+  --mint:#34e5a0;
+  --rose:#ff5c7a;
+  color:#f4f1ff;
+}
+
+/* Keep the real adaptive weather scene visible. */
+body.student-redesign .hub-weather-scene { opacity:1; }
+
+/* Let the existing day/night theme choose the hero background. */
+body.student-redesign .welcome-hero {
+  border:1px solid var(--violet);
+  border-radius:20px;
+}
+body.student-redesign.theme-day .welcome-hero {
+  background:
+    radial-gradient(circle at 82% 22%,rgba(255,220,145,.22),transparent 5rem),
+    linear-gradient(120deg,#2e246d,#294b7b 62%,#1c3564)!important;
+}
+body.student-redesign.theme-night .welcome-hero {
+  background:
+    radial-gradient(circle at 82% 22%,rgba(199,183,255,.22),transparent 5rem),
+    linear-gradient(120deg,#32147a,#48217c 60%,#211b50)!important;
+}
+
+/* The sun/moon depends only on actual local day/night from weather-theme.js. */
+body.student-redesign.theme-day .hero-sky-orb {
+  background:radial-gradient(circle at 32% 29%,#fff7d8,#ffd34d 60%,#ff9c43)!important;
+  box-shadow:0 0 36px rgba(255,181,46,.72)!important;
+}
+body.student-redesign.theme-night .hero-sky-orb {
+  background:radial-gradient(circle at 32% 29%,#fff,#e9e2ff 62%,#a995ef)!important;
+  box-shadow:0 0 36px rgba(183,156,255,.68)!important;
+}
+body.student-redesign[data-weather="cloudy"] .hero-sky-orb,
+body.student-redesign[data-weather="fog"] .hero-sky-orb { opacity:.5; }
+body.student-redesign[data-weather="rain"] .hero-sky-orb,
+body.student-redesign[data-weather="drizzle"] .hero-sky-orb,
+body.student-redesign[data-weather="storm"] .hero-sky-orb { opacity:.24; }
+
+body.student-redesign .hero-kicker,
+body.student-redesign .panel-kicker,
+body.student-redesign .student-panel-heading p,
+body.student-redesign .weekly-heading,
+body.student-redesign .week-footnote { display:none!important; }
+
+body.student-redesign #welcomeName {
+  font-size:28px;
+  font-weight:800;
+  line-height:1.25;
+}
+body.student-redesign #welcomeName::first-line {
+  font-size:17px;
+  font-weight:500;
+}
+
+body.student-redesign .hub-datetime-card,
+body.student-redesign .hub-overview-card,
+body.student-redesign .hub-section .card,
+body.student-redesign .summary-card,
+body.student-redesign .weekly-day,
+body.student-redesign .hub-more-menu,
+body.student-redesign .week-toolbar,
+body.student-redesign .week-stats,
+body.student-redesign .target-card {
+  background:var(--panel)!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+
+/* Compact, readable Present/Absent class rows. */
+body.student-redesign #today {
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:8px;
+}
+body.student-redesign .today-class-card {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:2px 8px;
+  padding:10px 12px!important;
+  margin:0!important;
+  border-left:3px solid var(--violet)!important;
+  text-align:left;
+}
+body.student-redesign .today-class-card h3 {
+  margin:0;
+  font-size:14px;
+  grid-column:1;
+}
+body.student-redesign .today-class-card .time {
+  grid-column:1;
+  font-size:11px;
+  opacity:.72;
+}
+body.student-redesign .today-class-card .attendance-status {
+  grid-column:1;
+  font-size:10px;
+  opacity:.75;
+}
+body.student-redesign .today-class-card .btn-row,
+body.student-redesign .today-class-card .marked-note {
+  grid-column:2;
+  grid-row:1/span 3;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  font-size:11px;
+  max-width:170px;
+}
+body.student-redesign .today-class-card button {
+  padding:7px 9px!important;
+  font-size:11px!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+  min-width:0;
+}
+body.student-redesign .today-class-card .present-btn {
+  background:#0f3b32!important;
+  border:1px solid var(--mint)!important;
+  color:var(--mint)!important;
+}
+body.student-redesign .today-class-card .absent-btn {
+  background:#421a30!important;
+  border:1px solid var(--rose)!important;
+  color:var(--rose)!important;
+}
+body.student-redesign .today-class-card .marked-note {
+  color:#8cf0c4;
+  font-weight:750;
+  font-size:10px;
+}
+body.student-redesign .fill {
+  background:linear-gradient(90deg,#d946ef,#22d3ee)!important;
+}
+
+/* Home subject snapshot: all live subjects, compact cards. */
+body.student-redesign #summary {
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;
+  gap:8px;
+}
+body.student-redesign #summary > .card { grid-column:1/-1; }
+body.student-redesign #summary .summary-card {
+  padding:9px!important;
+  margin:0!important;
+  text-align:center;
+  min-width:0;
+}
+body.student-redesign #summary .summary-head { display:block; }
+body.student-redesign #summary .summary-head h3 {
+  font-size:12px;
+  margin:0 0 4px;
+}
+body.student-redesign #summary .class-count,
+body.student-redesign #summary .scenario-grid,
+body.student-redesign #summary .target-box { display:none!important; }
+
+/* Detailed subject cards and expand/collapse interaction in Attendance tab. */
+body.student-redesign #summaryDetail {
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:8px;
+}
+body.student-redesign #summaryDetail .summary-card {
+  display:grid;
+  grid-template-columns:minmax(60px,auto) 1fr auto;
+  align-items:center;
+  gap:10px;
+  padding:13px!important;
+  margin:0!important;
+  cursor:pointer;
+}
+body.student-redesign #summaryDetail .summary-card[hidden] { display:none!important; }
+body.student-redesign #summaryDetail .summary-head { display:contents; }
+body.student-redesign #summaryDetail .summary-head h3 {
+  grid-column:1;
+  font-size:13px;
+  margin:0;
+}
+body.student-redesign #summaryDetail .progress { grid-column:2; margin:0; }
+body.student-redesign #summaryDetail .attendance-badge { grid-column:3; }
+body.student-redesign #summaryDetail .class-count,
+body.student-redesign #summaryDetail .scenario-grid,
+body.student-redesign #summaryDetail .target-box { display:none; }
+body.student-redesign #summaryDetail .summary-card.open .class-count,
+body.student-redesign #summaryDetail .summary-card.open .target-box {
+  display:block;
+  grid-column:1/-1;
+}
+body.student-redesign #summaryDetail .summary-card.open .scenario-grid {
+  display:grid;
+  grid-column:1/-1;
+}
+body.student-redesign .target-card {
+  display:grid;
+  gap:5px;
+  padding:16px;
+  margin-top:12px;
+}
+body.student-redesign .target-card span {
+  color:var(--mint);
+  font-size:13px;
+}
+
+/* Weekly timetable day chips and compact schedule cards. */
+body.student-redesign .day-chips {
+  display:flex;
+  gap:4px;
+  margin:10px 0;
+}
+body.student-redesign .day-chips button {
+  flex:1;
+  padding:8px 0;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#cfc6ee;
+  font-size:12px;
+}
+body.student-redesign .day-chips button.on {
+  background:linear-gradient(#a34dff,#6a22d9);
+  color:#fff;
+}
+body.student-redesign .weekly-day.day-off { display:none!important; }
+body.student-redesign .weekly-class {
+  background:#181538!important;
+  border:1px solid var(--line)!important;
+  border-left:3px solid #d946ef!important;
+  border-radius:10px!important;
+}
+body.student-redesign .weekly-class-number { display:none; }
+body.student-redesign .weekly-class-copy { flex:1; }
+body.student-redesign .class-status {
+  margin-left:auto;
+  width:22px;
+  height:22px;
+  min-width:0;
+  padding:0!important;
+  font-size:0!important;
+  border:1.5px solid #b9a8e0!important;
+  border-radius:50%!important;
+  display:grid;
+  place-items:center;
+}
+body.student-redesign .class-status::before { display:none; }
+body.student-redesign .class-status::after { font-size:13px; }
+body.student-redesign .class-status.present {
+  background:var(--mint)!important;
+}
+body.student-redesign .class-status.present::after {
+  content:"✓";
+  color:#062b1f;
+}
+body.student-redesign .class-status.absent {
+  background:var(--rose)!important;
+}
+body.student-redesign .class-status.absent::after {
+  content:"✕";
+  color:#3b0612;
+}
+body.student-redesign .class-status.upcoming { opacity:.45; }
+
+/* Profile and bottom navigation retain the app's existing controls. */
+body.student-redesign .hub-profile-card {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body.student-redesign .hub-profile-avatar {
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  border:3px solid var(--violet);
+  box-shadow:0 0 24px #8b3dff99;
+}
+body.student-redesign .hub-logout-button {
+  background:#3a1530!important;
+  border:1px solid var(--rose)!important;
+  color:#ffd5df!important;
+  border-radius:12px;
+}
+body.student-redesign .student-bottom-nav {
+  background:#100e28!important;
+  border:1px solid var(--line)!important;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+}
+body.student-redesign .student-nav-icon svg {
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+}
+body.student-redesign .student-nav-item.active {
+  background:linear-gradient(#a34dff,#6a22d9)!important;
+  border-radius:14px;
+  color:#fff;
+}
+
+@media(max-width:380px) {
+  body.student-redesign #welcomeName { font-size:24px; }
+  body.student-redesign .today-class-card {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 5px;
+    padding:9px!important;
+  }
+  body.student-redesign .today-class-card button {
+    padding:6px 7px!important;
+    font-size:10px!important;
+  }
+  body.student-redesign .today-class-card .btn-row,
+  body.student-redesign .today-class-card .marked-note { gap:4px; }
+  body.student-redesign .student-bottom-nav {
+    padding-left:5px;
+    padding-right:5px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.student-redesign .day-chips button,
+  body.student-redesign .student-nav-item { transition:none!important; }
+}
