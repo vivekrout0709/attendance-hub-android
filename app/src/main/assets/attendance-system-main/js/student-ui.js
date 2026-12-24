@@ -190,11 +190,6 @@
   }
 
   document.querySelectorAll("[data-summary-filter]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.summaryFilter === activeSummaryFilter);
-    });
-  }
-
-  document.querySelectorAll("[data-summary-filter]").forEach((button) => {
     button.addEventListener("click", () => applySummaryFilter(button.dataset.summaryFilter || "all"));
   });
 
