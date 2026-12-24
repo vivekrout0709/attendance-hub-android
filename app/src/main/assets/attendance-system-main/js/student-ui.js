@@ -91,7 +91,7 @@
     let belowTarget = 0;
     cards.forEach((card) => {
       const countText = card.querySelector(".class-count")?.textContent || "";
-      const match = countText.match(/(\\d+)\\s*\\/\\s*(\\d+)/);
+      const match = countText.match(/(\d+)\s*\/\s*(\d+)/);
       if (match) { present += Number(match[1]); total += Number(match[2]); }
       const percent = Number(card.dataset.percent || card.querySelector(".attendance-badge")?.textContent?.replace("%", "") || 0);
       if (percent < 80) belowTarget += 1;
