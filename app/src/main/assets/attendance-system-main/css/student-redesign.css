@@ -636,3 +636,7 @@ body.student-redesign {
   .student-redesign .scene-rain,
   .student-redesign .scene-fog {animation:none!important;transition:none!important}
 }
+
+/* Keep the animated sky behind all interactive app content. */
+.student-redesign .hub-weather-scene { z-index: 0; }
+.student-redesign .student-shell { position: relative; z-index: 1; }
