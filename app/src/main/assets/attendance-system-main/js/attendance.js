@@ -229,7 +229,7 @@ function startClock() {
     if (liveDateTime) {
 
       liveDateTime.innerText =
-        new Date().toLocaleString("en-IN");
+        new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     }
   };
 
