@@ -12,8 +12,8 @@ android {
         applicationId = "com.vivek.attendancehub"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     signingConfigs {
@@ -48,5 +48,4 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
-    implementation("androidx.core:core:1.15.0")
 }
