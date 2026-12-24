@@ -12,8 +12,8 @@ android {
         applicationId = "com.vivek.attendancehub"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.1.3"
+        versionCode = 15
+        versionName = "1.1.4"
     }
 
     signingConfigs {
@@ -48,4 +48,5 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
+    implementation("com.airbnb.android:lottie:6.7.1")
 }

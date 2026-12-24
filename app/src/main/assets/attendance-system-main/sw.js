@@ -26,7 +26,8 @@ const APP_SHELL = [
   "./assets/icons/icon-512.png",
   "./assets/lottie/login.json",
   "./assets/lottie/attendance-loader.json",
-  "./assets/lottie/offline.json"
+  "./assets/lottie/offline.json",
+  "./assets/lottie/attendance-hub-offline.json",
 ];
 
 self.addEventListener("install", (event) => {
