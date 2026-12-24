@@ -533,3 +533,250 @@ body.student-redesign .today-class-card[data-status="present"] .attendance-statu
 body.student-redesign .today-class-card[data-status="present"] .marked-note {color:#72edb7!important;}
 body.student-redesign .today-class-card[data-status="absent"] .attendance-status,
 body.student-redesign .today-class-card[data-status="absent"] .marked-note {color:#ff8eae!important;}
+
+
+/* =========================================================
+   Attendance Insights — screenshot-matched tab-only redesign
+   All selectors are scoped to #attendanceTab. Other tabs stay
+   visually and functionally untouched.
+   ========================================================= */
+body.student-redesign #attendanceTab {
+  --ai-panel:rgba(24,17,53,.96);
+  --ai-panel-2:rgba(34,21,70,.94);
+  --ai-line:rgba(171,105,255,.28);
+  --ai-violet:#b64bff;
+  --ai-mint:#59edb4;
+  --ai-rose:#ff6b91;
+  padding:4px 0 calc(112px + env(safe-area-inset-bottom,0))!important;
+}
+body.student-redesign #attendanceTab .student-panel-heading {
+  position:relative;margin:0 0 13px;padding:7px 8px 5px;
+}
+body.student-redesign #attendanceTab .student-panel-heading h2 {
+  color:#fff!important;font-size:clamp(23px,6vw,29px)!important;
+  font-weight:900!important;letter-spacing:-.7px;margin:0!important;
+}
+body.student-redesign #attendanceTab .student-panel-heading::after {
+  content:"";position:absolute;right:12px;top:-3px;width:43px;height:43px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e8d7ff 43%,#ad70ff 72%);
+  box-shadow:0 0 22px rgba(187,116,255,.65),0 0 50px rgba(153,79,255,.28);
+  opacity:.88;
+}
+body.student-redesign #attendanceTab .attendance-overview-card {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;
+  align-items:center;gap:13px;margin:0 0 19px!important;padding:13px!important;
+  min-height:116px;border-radius:19px!important;
+  background:radial-gradient(ellipse at 100% 0%,rgba(196,76,255,.28),transparent 52%),
+    linear-gradient(125deg,rgba(55,20,104,.98),rgba(28,17,68,.98) 62%,rgba(72,20,107,.96))!important;
+  border:1px solid rgba(186,105,255,.52)!important;
+  box-shadow:0 9px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+body.student-redesign #attendanceTab .attendance-overview-card::before,
+body.student-redesign #attendanceTab .attendance-overview-card::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;
+  background:rgba(181,69,255,.3);filter:blur(15px);
+}
+body.student-redesign #attendanceTab .attendance-overview-card::before {width:130px;height:45px;left:-42px;bottom:-26px;}
+body.student-redesign #attendanceTab .attendance-overview-card::after {width:100px;height:38px;right:-30px;bottom:-21px;}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring {
+  width:100px!important;height:100px!important;aspect-ratio:1;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:50%;background:conic-gradient(var(--ai-mint) calc(var(--progress,0)*1%),rgba(205,190,236,.17) 0)!important;
+  position:relative;padding:0!important;
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring::before {
+  content:"";position:absolute;inset:7px;border-radius:50%;background:#211747;
+  border:1px solid rgba(207,183,255,.12);
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring strong,
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring small {position:relative;z-index:1;}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring strong {
+  color:#fff!important;font-size:20px!important;font-weight:900!important;line-height:1.1;
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-ring small {
+  margin-top:3px;color:#d6c9ed!important;font-size:9px!important;
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-copy {min-width:0;}
+body.student-redesign #attendanceTab .attendance-overview-kicker {display:none!important;}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-copy h2 {
+  margin:0 0 5px!important;color:#fff!important;font-size:13px!important;font-weight:850!important;
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-copy p {
+  display:none!important;
+}
+body.student-redesign #attendanceTab .attendance-overview-card .overview-total {
+  display:block;color:#d6c7f4!important;font-size:11px!important;font-weight:650;margin:0 0 8px;
+}
+body.student-redesign #attendanceTab .attendance-risk-count {
+  display:inline-flex!important;align-items:center;gap:5px;
+  margin:0!important;padding:5px 9px!important;border-radius:99px!important;
+  color:#ffc0d1!important;background:rgba(233,60,125,.13)!important;
+  border:1px solid rgba(255,105,155,.35)!important;font-size:9px!important;font-weight:750;
+}
+body.student-redesign #attendanceTab .attendance-risk-count.is-clear {
+  color:#8cf5c3!important;background:rgba(55,222,151,.1)!important;border-color:rgba(55,222,151,.3)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-section {margin:0!important;}
+body.student-redesign #attendanceTab .attendance-subject-section > .hub-section-heading {
+  margin:0 0 10px!important;padding:0 7px;
+}
+body.student-redesign #attendanceTab .attendance-subject-section > .hub-section-heading h2 {
+  color:#fff!important;font-size:14px!important;font-weight:900!important;margin:0 0 3px!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-section > .hub-section-heading p {
+  display:block!important;color:#b8a9d6!important;font-size:9px!important;margin:0!important;
+}
+body.student-redesign #attendanceTab .attendance-tools {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  gap:8px!important;margin:0 0 9px!important;
+}
+body.student-redesign #attendanceTab .attendance-search,
+body.student-redesign #attendanceTab .attendance-sort {
+  min-height:40px!important;padding:0 10px!important;border-radius:99px!important;
+  background:rgba(31,24,62,.96)!important;border:1px solid rgba(164,138,220,.2)!important;
+}
+body.student-redesign #attendanceTab .attendance-search span {font-size:17px!important;color:#c9b5ef;}
+body.student-redesign #attendanceTab .attendance-search input {
+  color:#fff!important;font-size:9px!important;
+}
+body.student-redesign #attendanceTab .attendance-search input::placeholder {color:#a69abb!important;}
+body.student-redesign #attendanceTab .attendance-sort {gap:5px!important;}
+body.student-redesign #attendanceTab .attendance-sort select {
+  max-width:88px!important;color:#e9dfff!important;font-size:9px!important;
+}
+body.student-redesign #attendanceTab .attendance-filter-row {
+  display:grid!important;grid-template-columns:1fr 1fr 1fr!important;
+  gap:6px!important;margin:0 0 10px!important;padding:0!important;overflow:visible;
+}
+body.student-redesign #attendanceTab .attendance-filter-row .hub-filter {
+  min-width:0;justify-content:center;gap:0;padding:8px 4px!important;
+  border-radius:99px!important;color:#d2c5e8!important;
+  background:rgba(31,24,62,.95)!important;border:1px solid rgba(161,133,216,.2)!important;
+  font-size:8px!important;font-weight:800!important;white-space:nowrap;
+}
+body.student-redesign #attendanceTab .attendance-filter-row .hub-filter span {overflow:hidden;text-overflow:ellipsis;}
+body.student-redesign #attendanceTab .attendance-filter-row .hub-filter b {display:none!important;}
+body.student-redesign #attendanceTab .attendance-filter-row .hub-filter.active {
+  color:#fff!important;background:linear-gradient(105deg,#a52cff,#c02be9)!important;
+  border-color:rgba(220,142,255,.7)!important;box-shadow:0 4px 14px rgba(160,44,255,.26)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:9px!important;padding:0 0 8px!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .summary-card {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;min-width:0;margin:0!important;padding:10px!important;
+  border-radius:16px!important;color:#f8f3ff!important;
+  background:linear-gradient(145deg,rgba(34,24,68,.98),rgba(20,17,47,.99))!important;
+  border:1px solid rgba(150,113,218,.27)!important;
+  box-shadow:0 6px 17px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .summary-card[hidden] {display:none!important;}
+body.student-redesign #attendanceTab .summary-card-top {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-width:0;
+}
+body.student-redesign #attendanceTab .summary-subject {
+  display:flex!important;align-items:center!important;gap:8px!important;min-width:0;flex:1;
+}
+body.student-redesign #attendanceTab .summary-subject-icon {
+  width:35px!important;height:35px!important;flex:0 0 35px!important;
+  display:grid!important;place-items:center;border-radius:11px!important;
+  color:#e9caff!important;background:rgba(169,91,240,.17)!important;
+  border:1px solid rgba(190,132,255,.25)!important;font-size:11px!important;font-weight:900!important;
+}
+body.student-redesign #attendanceTab .summary-subject-copy {
+  display:block!important;min-width:0;flex:1;visibility:visible!important;opacity:1!important;
+}
+body.student-redesign #attendanceTab .summary-subject-copy h3 {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+  color:#fff!important;font-size:13px!important;font-weight:900!important;line-height:1.2!important;
+  white-space:normal!important;overflow-wrap:anywhere;
+}
+body.student-redesign #attendanceTab .summary-subject-copy .class-count {
+  display:block!important;margin:3px 0 0!important;color:#c3b7d9!important;
+  font-size:9px!important;line-height:1.2;
+}
+body.student-redesign #attendanceTab .summary-score {
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+  justify-content:center;gap:3px!important;flex:0 0 auto;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .attendance-badge {
+  display:block!important;padding:0!important;border:0!important;background:transparent!important;
+  font-size:17px!important;font-weight:950!important;line-height:1!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .attendance-badge.green {color:#68efb4!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .attendance-badge.yellow {color:#ffd36f!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .attendance-badge.red {color:#ff779b!important;}
+body.student-redesign #attendanceTab .summary-status {
+  padding:3px 6px!important;border:1px solid currentColor!important;border-radius:99px!important;
+  font-size:7px!important;font-weight:850!important;white-space:nowrap;
+}
+body.student-redesign #attendanceTab .summary-status.green {color:#73edb7!important;background:rgba(54,220,148,.08)!important;}
+body.student-redesign #attendanceTab .summary-status.yellow {color:#ffd16e!important;background:rgba(255,191,68,.08)!important;}
+body.student-redesign #attendanceTab .summary-status.red {color:#ff82a4!important;background:rgba(245,73,124,.08)!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .progress {
+  display:block!important;position:relative!important;width:100%!important;height:7px!important;
+  margin:0!important;overflow:visible;border-radius:99px!important;
+  background:rgba(126,112,160,.28)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .fill {
+  display:block!important;height:7px!important;min-height:7px!important;
+  width:var(--target-width)!important;max-width:100%;border-radius:99px!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .fill.green {background:linear-gradient(90deg,#38dda0,#77f3c2)!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .fill.yellow {background:linear-gradient(90deg,#e9ad48,#ffdc82)!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .fill.red {background:linear-gradient(90deg,#e94d88,#ff86aa)!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .target-marker {display:none!important;}
+body.student-redesign #attendanceTab .attendance-subject-list .scenario-grid {
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .scenario {
+  display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0;
+  padding:8px!important;border-radius:11px!important;
+  background:rgba(19,16,43,.75)!important;border:1px solid rgba(152,128,200,.18)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .scenario span {
+  color:#c5bad9!important;font-size:8px!important;line-height:1.2!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .scenario strong {
+  color:#fff!important;font-size:12px!important;font-weight:900!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .present-scenario span::before {
+  content:"↑ ";color:#65e8b1;font-weight:900;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .absent-scenario span::before {
+  content:"↓ ";color:#ff739b;font-weight:900;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .target-box {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:7px!important;margin:0!important;padding:8px 9px!important;border-radius:10px!important;
+  color:#f1ddff!important;background:linear-gradient(100deg,rgba(122,34,190,.55),rgba(75,27,128,.55))!important;
+  border:1px solid rgba(185,99,255,.35)!important;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .target-box span {
+  color:#edcaff!important;font-size:8px!important;font-weight:850!important;white-space:nowrap;
+}
+body.student-redesign #attendanceTab .attendance-subject-list .target-box strong {
+  color:#fff!important;font-size:8px!important;font-weight:800!important;text-align:right;
+}
+body.student-redesign #attendanceTab .attendance-empty-state {
+  margin-top:7px;padding:22px 14px;border-radius:15px!important;
+  color:#d8c9ed;background:var(--ai-panel);border:1px solid var(--ai-line);
+}
+body.student-redesign #attendanceTab .attendance-empty-state strong {color:#fff;}
+body.student-redesign #attendanceTab .attendance-empty-state p {color:#b8a9d6;}
+@media(min-width:600px) {
+  body.student-redesign #attendanceTab .attendance-overview-card {grid-template-columns:128px minmax(0,1fr)!important;padding:17px!important;}
+  body.student-redesign #attendanceTab .attendance-overview-card .overview-ring {width:112px!important;height:112px!important;}
+  body.student-redesign #attendanceTab .attendance-subject-list {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media(max-width:350px) {
+  body.student-redesign #attendanceTab .attendance-overview-card {grid-template-columns:94px minmax(0,1fr)!important;gap:9px!important;padding:10px!important;}
+  body.student-redesign #attendanceTab .attendance-overview-card .overview-ring {width:86px!important;height:86px!important;}
+  body.student-redesign #attendanceTab .attendance-overview-card .overview-total {font-size:10px!important;}
+  body.student-redesign #attendanceTab .attendance-filter-row .hub-filter {font-size:7px!important;padding:8px 2px!important;}
+}
