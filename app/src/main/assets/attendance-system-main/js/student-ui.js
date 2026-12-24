@@ -33,6 +33,34 @@
 
   let activeSummaryFilter = "all";
 
+  const avatarSources = {
+    male: "assets/images/student-mascot-male.webp",
+    female: "assets/images/student-mascot.webp"
+  };
+
+  function applyAvatarAppearance(gender) {
+    const selected = gender || localStorage.getItem("attendanceHubAvatarGender") || "female";
+    const safeGender = selected === "male" ? "male" : "female";
+    localStorage.setItem("attendanceHubAvatarGender", safeGender);
+    const src = avatarSources[safeGender];
+    ["heroMascot", "studentAvatar", "profileAvatar"].forEach((id) => {
+      const image = $(id);
+      if (image) {
+        image.src = src;
+        image.dataset.gender = safeGender;
+      }
+    });
+    document.querySelectorAll("[data-avatar-gender]").forEach((button) => {
+      const active = button.dataset.avatarGender === safeGender;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll("[data-avatar-gender]").forEach((button) => {
+    button.addEventListener("click", () => applyAvatarAppearance(button.dataset.avatarGender));
+  });
+
   function refreshProfile() {
     const welcome = $("welcomeName");
     const nameText = welcome ? welcome.textContent.trim() : "";
@@ -47,9 +75,8 @@
     if ($("studentProfileName")) $("studentProfileName").textContent = cleanName;
     if ($("studentProfileRoll")) $("studentProfileRoll").textContent = roll;
     if ($("studentProfileSection")) $("studentProfileSection").textContent = sectionText;
-    if ($("studentAvatar")) $("studentAvatar").textContent = cleanName.charAt(0).toUpperCase();
-    if ($("profileAvatar")) $("profileAvatar").textContent = cleanName.charAt(0).toUpperCase();
     if ($("studentProfileMeta")) $("studentProfileMeta").textContent = "Student · " + sectionText;
+    applyAvatarAppearance();
   }
 
   function refreshOverview() {
@@ -153,13 +180,9 @@
   if (summary && typeof MutationObserver !== "undefined") {
     new MutationObserver(() => { refreshOverview(); }).observe(summary, { childList: true, subtree: true, characterData: true, attributes: true });
   }
-  const today = $("today");
-  if (today && typeof MutationObserver !== "undefined") {
-    new MutationObserver(refreshNextClass).observe(today, { childList: true, subtree: true, characterData: true });
-  }
 
+  applyAvatarAppearance();
   refreshProfile();
   refreshOverview();
-  refreshNextClass();
   window.switchStudentTab("homeTab");
 })();
