@@ -383,3 +383,6 @@ body.student-redesign {
   .student-panel { animation:none !important; }
   .hub-action-card, .student-redesign .today-class-card .btn-row button { transition:none !important; }
 }
+
+/* Keep the legacy layout utility from adding nested page gutters inside the new shell. */
+.student-redesign .container { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
