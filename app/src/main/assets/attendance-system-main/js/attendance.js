@@ -68,6 +68,7 @@ let SECTION = localStorage.getItem("section") || "";
 const timetableMemoryCache = new Map();
 const pendingAttendance = new Set();
 let summaryCache = new Map();
+let summaryReady = false;
 const HOLIDAY_CACHE_KEY = "holidays";
 const HISTORY_CACHE_KEY = `history:${roll}`;
 
@@ -292,21 +293,42 @@ function updateTodayAttendanceCard(subject, status, marked) {
 function updateWeeklyAttendanceCard(subject, status) {
   const todayCard = document.querySelector(`.weekly-day[data-week-date="${today}"]`);
   if (!todayCard) return;
-  todayCard.querySelectorAll(".weekly-class[data-subject-key]").forEach(card => {
-    if (card.dataset.subjectKey !== subject) return;
-    card.classList.remove("weekly-class-not-marked", "weekly-class-present", "weekly-class-absent");
-    card.classList.add(`weekly-class-${status}`);
-    const badge = card.querySelector(".class-status");
-    if (badge) {
-      badge.className = `class-status ${status}`;
-      badge.textContent = status === "present" ? "Present" : "Absent";
-    }
+  const target = [...todayCard.querySelectorAll(".weekly-class[data-subject-key]")]
+    .find(card => card.dataset.subjectKey === subject);
+  if (!target) return;
+  const badge = target.querySelector(".class-status");
+  const wasUnmarked = badge?.classList.contains("not-marked") || badge?.classList.contains("upcoming");
+  if (!wasUnmarked) return;
+
+  target.classList.remove("weekly-class-not-marked", "weekly-class-present", "weekly-class-absent", "weekly-class-upcoming");
+  target.classList.add(`weekly-class-${status}`);
+  if (badge) {
+    badge.className = `class-status ${status}`;
+    badge.textContent = status === "present" ? "Present" : "Absent";
+  }
+
+  const counts = { present: 0, absent: 0, pending: 0 };
+  todayCard.querySelectorAll(".weekly-class .class-status").forEach(item => {
+    if (item.classList.contains("present")) counts.present++;
+    else if (item.classList.contains("absent")) counts.absent++;
+    else if (item.classList.contains("not-marked")) counts.pending++;
   });
+  const daySummary = todayCard.querySelector(".weekly-day-summary");
+  if (daySummary) {
+    daySummary.textContent = `${counts.present} present · ${counts.absent} absent${counts.pending ? ` · ${counts.pending} not marked` : ""}`;
+  }
+
+  const presentTotal = document.querySelector(".week-stat-present strong");
+  const absentTotal = document.querySelector(".week-stat-absent strong");
+  const pendingTotal = document.querySelector(".week-stat-not-marked strong");
+  if (presentTotal) presentTotal.textContent = String(Number(presentTotal.textContent || 0) + (status === "present" ? 1 : 0));
+  if (absentTotal) absentTotal.textContent = String(Number(absentTotal.textContent || 0) + (status === "absent" ? 1 : 0));
+  if (pendingTotal) pendingTotal.textContent = String(Math.max(0, Number(pendingTotal.textContent || 0) - 1));
 }
 
 function updateSummaryCardOptimistically(subject, status, units) {
-  const current = summaryCache.get(subject);
-  if (!current) return;
+  if (!summaryReady) return;
+  const current = summaryCache.get(subject) || { present: 0, total: 0 };
   const present = Number(current.present || 0) + (status === "present" ? units : 0);
   const total = Number(current.total || 0) + units;
   summaryCache.set(subject, { ...current, present, total });
@@ -385,6 +407,7 @@ window.markAttendance = async (subject, status) => {
         return;
       }
       clearCache(HISTORY_CACHE_KEY);
+      if (!summaryReady || !previousSummary) await loadSummary();
     } catch (error) {
       if (previousSummary) summaryCache.set(key, previousSummary);
       else summaryCache.delete(key);
@@ -732,6 +755,7 @@ async function loadSummary() {
   try {
     const snap = await getDocs(collection(db, "attendanceSummary", roll, "subjects"));
     summaryCache = new Map(snap.docs.map(item => [item.id, item.data() || {}]));
+    summaryReady = true;
     await renderSummaryCards();
   } catch (error) {
     console.error("Attendance summary error:", error);
