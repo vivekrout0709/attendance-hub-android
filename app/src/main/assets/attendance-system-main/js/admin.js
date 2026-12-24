@@ -348,10 +348,15 @@ window.loadTimetable=async()=>{
   const section=timetableSection.value || sectionSelect.value;
   if(!section){timetableEditor.innerHTML='<div class="admin-empty">Select a section to edit its timetable.</div>';return;}
   sectionSelect.value=section;timetableSection.value=section;sectionName.value=section;
-  const snap=await getDoc(doc(db,"timetables",section));
-  currentData=snap.exists()?snap.data():{};
+  let cached=readCache(`timetable:${section}`,5*60*1000);
+  if(!cached){
+    const snap=await getDoc(doc(db,"timetables",section));
+    cached=snap.exists()?snap.data():{};
+    if(snap.exists()) writeCache(`timetable:${section}`,cached);
+  }
+  currentData=cached || {};
   renderEditor(currentData);
-  sectionStatus.textContent=snap.exists()?`Editing ${section}`:`No timetable found for ${section}`;
+  sectionStatus.textContent=Object.keys(currentData).length?`Editing ${section}`:`No timetable found for ${section}`;
 };
 
 window.saveTimetable=async()=>{
