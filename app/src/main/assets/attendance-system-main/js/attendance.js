@@ -75,7 +75,7 @@ const HISTORY_CACHE_KEY = `history:${roll}`;
 async function getTimetableData(section) {
   if (!section) return null;
   if (timetableMemoryCache.has(section)) return timetableMemoryCache.get(section);
-  const cacheKey = `timetable:${section}`;
+  const cacheKey = `studentTimetable:${section}`;
   const cached = readCache(cacheKey, 5 * 60 * 1000);
   if (cached) {
     timetableMemoryCache.set(section, cached);
