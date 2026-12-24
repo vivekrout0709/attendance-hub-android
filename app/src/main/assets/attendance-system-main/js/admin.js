@@ -1,6 +1,6 @@
 import { db } from "./firebase.js";
 import { readCache, writeCache, clearCache } from "./cache.js";
-import { doc, getDoc, getDocs, collection, setDoc, deleteDoc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+import { doc, getDoc, getDocs, collection, setDoc, deleteDoc, query, where, orderBy, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
 const uid = localStorage.getItem("uid");
 if (!uid) { location.replace("index.html"); throw new Error("No session"); }
@@ -393,7 +393,13 @@ window.saveHoliday=async()=>{
   if(!start){alert("Select a start date");return;}
   if(mode==='range' && (!end || end<start)){alert("Select a valid end date");return;}
   const dates=mode==='range'?dateList(start,end):[start];
-  for(const date of dates){await setDoc(doc(db,"holidays",date),{type:"single",reason,createdBy:uid,createdAt:new Date()});}
+  for(let offset=0;offset<dates.length;offset+=450){
+    const batch=writeBatch(db);
+    dates.slice(offset,offset+450).forEach(date=>{
+      batch.set(doc(db,"holidays",date),{type:"single",reason,createdBy:uid,createdAt:new Date()});
+    });
+    await batch.commit();
+  }
   clearCache("holidays");
   alert(mode==='range'?`Holiday saved for ${dates.length} days.`:"Holiday saved!");
 };
@@ -405,7 +411,11 @@ window.deleteHoliday=async()=>{
   if(!start){alert("Select the date to delete");return;}
   if(mode==='range' && (!end || end<start)){alert("Select a valid end date");return;}
   const dates=mode==='range'?dateList(start,end):[start];
-  for(const date of dates) await deleteDoc(doc(db,"holidays",date));
+  for(let offset=0;offset<dates.length;offset+=450){
+    const batch=writeBatch(db);
+    dates.slice(offset,offset+450).forEach(date=>batch.delete(doc(db,"holidays",date)));
+    await batch.commit();
+  }
   clearCache("holidays");
   alert("Holiday deleted.");
 };
