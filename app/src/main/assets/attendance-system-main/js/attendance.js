@@ -86,6 +86,12 @@ function normalizeSubject(name) {
     .toUpperCase();
 }
 
+// Practical subjects marked with (PR) carry three attendance units.
+// Regular subjects carry one unit.
+function getAttendanceUnits(subject) {
+  return /\(PR\)\s*$/i.test(String(subject || "").trim()) ? 3 : 1;
+}
+
 
 // Safely display text inside HTML
 function esc(value) {
@@ -373,11 +379,12 @@ window.markAttendance = async (
       : 0;
 
 
-    total++;
-
+    // Count practical (PR) sessions as three classes; regular sessions as one.
+    const attendanceUnits = getAttendanceUnits(subject);
+    total += attendanceUnits;
 
     if (status === "present") {
-      present++;
+      present += attendanceUnits;
     }
 
 
@@ -892,17 +899,20 @@ async function loadSummary() {
           : 0;
 
 
-      // If next class is present
+      // A practical (PR) session contributes three attendance units.
+      const nextClassUnits = getAttendanceUnits(d.id);
+
+      // If the next class is present
       const presentNext =
-        ((present + 1) /
-          (total + 1)) *
+        ((present + nextClassUnits) /
+          (total + nextClassUnits)) *
         100;
 
 
-      // If next class is absent
+      // If the next class is absent
       const absentNext =
         (present /
-          (total + 1)) *
+          (total + nextClassUnits)) *
         100;
 
 
