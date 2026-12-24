@@ -38,12 +38,20 @@
             <h2 id="welcomeName">Welcome 👋</h2>
             <p class="hero-subtitle">Keep moving forward. Your academic progress, all in one place.</p>
             <span class="hero-section-pill" id="heroSection">SECTION · —</span>
-            <p class="hero-live-time" id="liveDateTime"></p>
           </div>
           <div class="hero-artwork" aria-hidden="true">
             <span class="hero-moon"></span>
-            <span class="hero-astronaut">🧑‍🚀</span>
+            <img class="hero-mascot" src="assets/images/student-mascot.webp" alt="" loading="eager" decoding="async">
           </div>
+        </section>
+
+        <section class="hub-datetime-card" aria-label="Current local date and time">
+          <span class="hub-datetime-icon" aria-hidden="true">◷</span>
+          <div class="hub-datetime-copy">
+            <small>YOUR LOCAL DATE &amp; TIME</small>
+            <p id="liveDateTime">Loading current date and time…</p>
+          </div>
+          <span class="hub-live-indicator"><i></i> LIVE</span>
         </section>
 
         <p id="sundayMsg" class="center muted" style="display:none;"></p>
@@ -70,8 +78,8 @@
         <section class="hub-section">
           <div class="hub-section-heading">
             <div>
-              <h2>Today's schedule</h2>
-              <p>Your classes and attendance actions</p>
+              <h2>Mark Today's Attendance</h2>
+              <p>Tap Present or Absent on each class card</p>
             </div>
             <button class="hub-text-button" type="button" onclick="switchStudentTab('timetableTab')">View week ↗</button>
           </div>
@@ -81,13 +89,13 @@
         <section class="hub-section">
           <div class="hub-section-heading">
             <div>
-              <h2>Subject snapshot</h2>
-              <p>A quick look at your subject progress</p>
+              <h2>All Subjects · This Semester</h2>
+              <p>Every subject, current percentage and 80% target plan</p>
             </div>
-            <button class="hub-text-button" type="button" onclick="switchStudentTab('attendanceTab')">View all ↗</button>
+            <button class="hub-text-button" type="button" onclick="switchStudentTab('attendanceTab')">Insights ↗</button>
           </div>
-          <div class="hub-subject-preview" id="homeSubjectPreview">
-            <p class="week-footnote">Your subject insights will appear here.</p>
+          <div class="container" id="summary" aria-live="polite">
+            <div class="card center">Loading subject insights…</div>
           </div>
         </section>
       </section>
@@ -169,7 +177,7 @@
             <button class="hub-filter" type="button" data-summary-filter="below">Below 80%</button>
             <button class="hub-filter" type="button" data-summary-filter="target">80% and above</button>
           </div>
-          <div class="container" id="summary" aria-live="polite">
+          <div class="container" id="summaryDetail" aria-live="polite">
             <div class="card center">Loading attendance…</div>
           </div>
         </section>
@@ -199,13 +207,19 @@
           <button class="hub-action-card" type="button" onclick="switchStudentTab('attendanceTab')">
             <span class="hub-action-icon">▥</span><strong>Attendance</strong><small>Subject insights</small>
           </button>
-          <button class="hub-action-card" id="installAppButton" type="button">
-            <span class="hub-action-icon">＋</span><strong>Install app</strong><small>Add to your device</small>
-          </button>
-          <button class="hub-action-card" type="button" onclick="openWAModal()">
-            <span class="hub-action-icon">♡</span><strong>Help & support</strong><small>Contact support</small>
+          <button class="hub-action-card" type="button" onclick="switchStudentTab('homeTab')">
+            <span class="hub-action-icon">⌂</span><strong>Home</strong><small>Today's classes</small>
           </button>
         </div>
+        <button class="hub-whatsapp-support" type="button" onclick="openWAModal()">
+          <span class="hub-whatsapp-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M12.04 2a9.83 9.83 0 0 0-8.45 14.86L2.3 22l5.3-1.24A9.9 9.9 0 1 0 12.04 2Zm0 17.9a8 8 0 0 1-4.08-1.12l-.29-.17-3.14.74.77-3.06-.19-.31A7.98 7.98 0 1 1 12.04 19.9Zm4.39-5.98c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.18-.71-.63-1.19-1.4-1.33-1.64-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.31-.74-1.8-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
+            </svg>
+          </span>
+          <span class="hub-whatsapp-copy"><strong>WhatsApp Support</strong><small>Chat with us whenever you need help</small></span>
+          <span class="hub-whatsapp-arrow" aria-hidden="true">↗</span>
+        </button>
         <button class="hub-logout-button" type="button" onclick="logout()">Log out of Attendance Hub</button>
       </section>
     </main>
@@ -226,8 +240,10 @@
     </button>
   </nav>
 
-  <div class="whatsapp" onclick="openWAModal()" role="button" tabindex="0" aria-label="WhatsApp support">
-    <img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="">
+  <div class="whatsapp" onclick="openWAModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWAModal();}" role="button" tabindex="0" aria-label="WhatsApp support">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12.04 2a9.83 9.83 0 0 0-8.45 14.86L2.3 22l5.3-1.24A9.9 9.9 0 1 0 12.04 2Zm0 17.9a8 8 0 0 1-4.08-1.12l-.29-.17-3.14.74.77-3.06-.19-.31A7.98 7.98 0 1 1 12.04 19.9Zm4.39-5.98c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.18-.71-.63-1.19-1.4-1.33-1.64-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.31-.74-1.8-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
+    </svg>
   </div>
   <div id="waModal" class="wa-modal" role="dialog" aria-modal="true" aria-labelledby="waTitle">
     <div class="wa-box">

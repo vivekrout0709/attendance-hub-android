@@ -31,6 +31,8 @@
     window.switchStudentTab(panelId === "weeklyTab" ? "timetableTab" : "homeTab");
   };
 
+  let activeSummaryFilter = "all";
+
   function refreshProfile() {
     const welcome = $("welcomeName");
     const nameText = welcome ? welcome.textContent.trim() : "";
@@ -69,10 +71,10 @@
     const percent = total > 0 ? Math.round((present / total) * 100) : null;
     const ring = $("overallRing");
     const percentLabel = $("overallPercent");
-    const detail = $("overallTotal");
+    const detailText = $("overallTotal");
     if (ring && percent !== null) ring.style.setProperty("--progress", percent + "%");
     if (percentLabel) percentLabel.textContent = percent === null ? "—" : percent + "%";
-    if (detail) detail.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
+    if (detailText) detailText.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
 
     const attendanceRing = $("attendanceRing");
     const attendancePercent = $("attendancePercent");
@@ -81,26 +83,12 @@
     if (attendancePercent) attendancePercent.textContent = percent === null ? "—" : percent + "%";
     if (attendanceUnits) attendanceUnits.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
 
-    const preview = $("homeSubjectPreview");
-    if (!preview) return;
-    preview.replaceChildren();
-    cards.slice(0, 4).forEach((card) => {
-      const subject = card.querySelector(".summary-head h3")?.textContent.trim() || "Subject";
-      const percentText = card.querySelector(".attendance-badge")?.textContent.trim() || "—";
-      const chip = document.createElement("div");
-      chip.className = "hub-subject-chip";
-      const title = document.createElement("strong");
-      title.textContent = subject;
-      const value = document.createElement("span");
-      value.textContent = percentText + " attendance";
-      chip.append(title, value);
-      preview.appendChild(chip);
-    });
-    if (!cards.length) {
-      const empty = document.createElement("p");
-      empty.className = "week-footnote";
-      empty.textContent = "Your subject insights will appear here after attendance data is available.";
-      preview.appendChild(empty);
+    // Home owns the live summary cards. Mirror them into the Attendance tab
+    // without another database read or another attendance calculation.
+    const detail = $("summaryDetail");
+    if (detail && summary) {
+      detail.replaceChildren(...[...summary.children].map((card) => card.cloneNode(true)));
+      applySummaryFilter(activeSummaryFilter);
     }
   }
 
@@ -131,24 +119,25 @@
     timeText.textContent = time;
     const state = document.createElement("p");
     state.className = "hub-next-state";
-    state.textContent = "Open Today’s Schedule to mark attendance.";
+    state.textContent = "Use the Present or Absent action on each class card below.";
     target.append(label, title, timeText, state);
   }
 
   function applySummaryFilter(filter) {
-    const summary = $("summary");
-    if (!summary) return;
-    summary.querySelectorAll(".summary-card").forEach((card) => {
+    activeSummaryFilter = filter || "all";
+    const detail = $("summaryDetail");
+    if (!detail) return;
+    detail.querySelectorAll(".summary-card").forEach((card) => {
       const text = card.querySelector(".attendance-badge")?.textContent || "0";
       const percent = Number.parseInt(text, 10) || 0;
       const visible =
-        filter === "all" ||
-        (filter === "below" && percent < 80) ||
-        (filter === "target" && percent >= 80);
+        activeSummaryFilter === "all" ||
+        (activeSummaryFilter === "below" && percent < 80) ||
+        (activeSummaryFilter === "target" && percent >= 80);
       card.hidden = !visible;
     });
     document.querySelectorAll("[data-summary-filter]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.summaryFilter === filter);
+      button.classList.toggle("active", button.dataset.summaryFilter === activeSummaryFilter);
     });
   }
 

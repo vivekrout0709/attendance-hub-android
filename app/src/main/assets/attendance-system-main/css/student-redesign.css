@@ -386,3 +386,83 @@ body.student-redesign {
 
 /* Keep the legacy layout utility from adding nested page gutters inside the new shell. */
 .student-redesign .container { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+
+/* Home polish: live date/time, complete subject list, AI mascot and reliable WhatsApp controls. */
+.student-redesign .hero-copy { max-width: 68%; }
+.student-redesign .hero-artwork { right: 0; bottom: -2px; width: 166px; height: 174px; overflow: visible; }
+.student-redesign .hero-mascot {
+  position:absolute; z-index:2; right:-8px; bottom:-11px;
+  width:174px; height:174px; object-fit:contain; object-position:center bottom;
+  filter:drop-shadow(0 12px 22px rgba(10,4,28,.44));
+}
+.student-redesign .hub-datetime-card {
+  display:flex; align-items:center; gap:12px; margin-top:12px; padding:12px 14px;
+  border-radius:18px; background:linear-gradient(115deg,rgba(28,29,67,.94),rgba(17,19,46,.96));
+  border:1px solid rgba(179,133,255,.25); box-shadow:0 9px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.student-redesign .hub-datetime-icon {
+  width:39px; height:39px; flex:0 0 39px; display:grid; place-items:center;
+  border-radius:13px; color:#f2c1ff; background:rgba(172,79,244,.18);
+  border:1px solid rgba(197,129,255,.22); font-size:23px;
+}
+.student-redesign .hub-datetime-copy { min-width:0; flex:1; }
+.student-redesign .hub-datetime-copy small {
+  display:block; color:#a99bc8; font-size:8px; font-weight:800; letter-spacing:1.45px;
+}
+.student-redesign .hub-datetime-copy p {
+  margin:4px 0 0; color:#fff; font-size:12px; font-weight:750; line-height:1.35;
+}
+.student-redesign .hub-live-indicator {
+  display:inline-flex; align-items:center; gap:5px; padding:5px 7px; flex:0 0 auto;
+  border-radius:99px; color:#82f3bd; background:rgba(55,220,150,.10);
+  border:1px solid rgba(72,239,178,.16); font-size:8px; font-weight:850; letter-spacing:.7px;
+}
+.student-redesign .hub-live-indicator i {
+  width:6px; height:6px; border-radius:50%; background:#48efb2; box-shadow:0 0 9px #48efb2;
+}
+.student-redesign #today { scroll-margin-top:16px; }
+.student-redesign #summary, .student-redesign #summaryDetail {
+  display:grid; grid-template-columns:1fr; gap:11px;
+}
+.student-redesign #summary .summary-card, .student-redesign #summaryDetail .summary-card {
+  min-width:0; width:100%;
+}
+.student-redesign #summaryDetail .summary-card[hidden] { display:none !important; }
+.student-redesign .hub-whatsapp-support {
+  width:100%; margin-top:13px; display:flex; align-items:center; gap:12px;
+  min-height:72px; padding:12px 15px; text-align:left; cursor:pointer;
+  color:#fff; border-radius:19px; background:linear-gradient(110deg,rgba(14,90,66,.40),rgba(25,33,59,.96));
+  border:1px solid rgba(61,222,151,.35); box-shadow:0 9px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.student-redesign .hub-whatsapp-mark {
+  width:43px; height:43px; flex:0 0 43px; display:grid; place-items:center;
+  border-radius:50%; color:#fff; background:linear-gradient(145deg,#2ce18b,#0b9e63);
+  box-shadow:0 0 18px rgba(42,218,133,.23);
+}
+.student-redesign .hub-whatsapp-mark svg { width:25px; height:25px; fill:currentColor; }
+.student-redesign .hub-whatsapp-copy { min-width:0; flex:1; }
+.student-redesign .hub-whatsapp-copy strong { display:block; color:#fff; font-size:13px; }
+.student-redesign .hub-whatsapp-copy small { display:block; margin-top:4px; color:#b2d8c9; font-size:10px; }
+.student-redesign .hub-whatsapp-arrow { color:#8df1bd; font-size:21px; }
+.student-redesign .whatsapp {
+  width:54px !important; height:54px !important; display:grid !important; place-items:center !important;
+  position:fixed !important; right:17px !important; bottom:calc(94px + env(safe-area-inset-bottom,0)) !important;
+  z-index:110 !important; border-radius:50% !important; cursor:pointer;
+  background:linear-gradient(145deg,#2fe58f,#0b9b5d) !important;
+  border:2px solid rgba(221,255,239,.9) !important;
+  box-shadow:0 8px 22px rgba(34,197,94,.36),0 0 0 4px rgba(37,211,102,.12) !important;
+}
+.student-redesign .whatsapp svg { display:block; width:29px; height:29px; fill:#fff; }
+@media (min-width:600px) {
+  .student-redesign .hero-artwork { right:25px; width:195px; height:195px; }
+  .student-redesign .hero-mascot { width:204px; height:204px; right:-3px; bottom:-12px; }
+  .student-redesign .hub-datetime-card { padding:14px 18px; }
+  .student-redesign #summary, .student-redesign #summaryDetail { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:370px) {
+  .student-redesign .hero-copy { max-width:72%; }
+  .student-redesign .hero-artwork { right:-3px; width:128px; height:144px; }
+  .student-redesign .hero-mascot { width:145px; height:145px; right:-8px; bottom:-7px; }
+  .student-redesign .hub-datetime-card { padding:10px; gap:9px; }
+  .student-redesign .hub-datetime-copy p { font-size:11px; }
+}
