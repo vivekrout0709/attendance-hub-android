@@ -307,6 +307,7 @@ window.saveSection=async()=>{
     await setDoc(ref,{...empty,updatedAt:new Date(),updatedBy:uid});
     clearCache("sections");
     clearCache(`timetable:${section}`);
+    clearCache(`studentTimetable:${section}`);
     alert(`Section ${section} created.`);
   }
   sectionSelect.value=section;timetableSection.value=section;currentData={};
@@ -322,6 +323,7 @@ window.deleteSection=async()=>{
   await deleteDoc(doc(db,"timetables",section));
   clearCache("sections");
   clearCache(`timetable:${section}`);
+    clearCache(`studentTimetable:${section}`);
   currentData={}; timetableEditor.innerHTML=""; sectionName.value="";
   await loadSections();
   await window.loadAdjustmentStudents();
