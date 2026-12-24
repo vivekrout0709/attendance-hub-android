@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <script defer src="https://unpkg.com/@lottiefiles/lottie-player@2.0.12/dist/lottie-player.js"></script>
 </head>
 <body class="bg">
 <header class="app-header">
@@ -87,7 +87,7 @@
   <p class="week-footnote"><span aria-hidden="true">ⓘ</span> Upcoming classes are shown separately. “Not marked” means no attendance record was found for that class.</p>
 </section>
 
-<div class="whatsapp" onclick="openWAModal()"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"></div>
+<div class="whatsapp" onclick="openWAModal()"><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"></div>
 <div id="waModal" class="wa-modal">
   <div class="wa-box">
     <h3>WhatsApp Support</h3>
