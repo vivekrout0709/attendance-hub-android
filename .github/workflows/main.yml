@@ -1,14 +1,16 @@
-name: Build and publish Attendance Hub
+name: Build Attendance Hub
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
-      - master
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -17,7 +19,6 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -38,51 +39,28 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build signed APK and publish GitHub Release
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_PASSWORD != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Build signed APK and Play Store bundle
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEYSTORE_PASSWORD != '' }}
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/attendance-hub-release.jks"
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/attendance-hub-release.jks"
+          gradle --no-daemon assembleRelease bundleRelease
 
-          gradle --no-daemon assembleRelease
-
-          VERSION_CODE=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+' | head -n 1)
-          VERSION_NAME=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          UPDATE_JSON="app/build/outputs/apk/release/update.json"
-          APK_SHA256=$(sha256sum "$APK_PATH" | cut -d ' ' -f 1)
-          TAG="v$VERSION_NAME"
-
-          test -s "$APK_PATH"
-          test -n "$VERSION_CODE"
-          test -n "$VERSION_NAME"
-
-          cat > "$UPDATE_JSON" <<EOF
-          {
-            "versionCode": $VERSION_CODE,
-            "versionName": "$VERSION_NAME",
-            "apkUrl": "https://github.com/vivekrout0709/attendance-hub-android/releases/latest/download/app-release.apk",
-            "releaseNotes": "Attendance Hub update. See the repository for the included changes.",
-            "sha256": "$APK_SHA256"
-          }
-          EOF
-
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_PATH" "$UPDATE_JSON" --clobber
-          else
-            gh release create "$TAG" "$APK_PATH" "$UPDATE_JSON" \
-              --title "Attendance Hub $VERSION_NAME" \
-              --notes "Signed Android update for Attendance Hub."
-          fi
-
-      - name: Build debug APK (until signing secrets are configured)
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEYSTORE_PASSWORD == '' || env.ANDROID_KEY_PASSWORD == '' }}
+      - name: Build debug APK when release signing is not configured
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEYSTORE_PASSWORD == '' }}
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload debug APK artifact
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEYSTORE_PASSWORD == '' || env.ANDROID_KEY_PASSWORD == '' }}
+      - name: Upload signed release outputs
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEYSTORE_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Attendance-Hub-release-1.0.3
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload debug APK
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEYSTORE_PASSWORD == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: Attendance-Hub-debug-APK
