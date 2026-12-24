@@ -25,7 +25,7 @@ function formatDate(value) {
   });
 }
 function statusClass(value) { return value === "present" ? "history-present" : "history-absent"; }
-function getAttendanceUnits(subject) { return /\\(PR\\)\\s*$/i.test(String(subject || "").trim()) ? 3 : 1; }
+function getAttendanceUnits(subject) { return /\(PR\)\s*$/i.test(String(subject || "").trim()) ? 3 : 1; }
 function esc(value) {
   return String(value ?? "").replace(/[&<>'"]/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
