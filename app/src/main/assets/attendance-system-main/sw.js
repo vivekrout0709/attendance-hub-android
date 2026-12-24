@@ -1,4 +1,4 @@
-const CACHE_NAME = "attendance-hub-shell-v8";
+const CACHE_NAME = "attendance-hub-shell-v9";
 const APP_SHELL = [
   "./index.html",
   "./attendance.html",
