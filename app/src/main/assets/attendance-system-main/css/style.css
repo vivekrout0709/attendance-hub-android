@@ -944,7 +944,7 @@ h2.center {
         );
 }
 
-.login-illustration lottie-player {
+.login-illustration dotlottie-wc {
     width: min(100%,500px);
 
     position: relative;
@@ -2063,7 +2063,7 @@ a,
     height: 230px;
   }
 
-  .login-illustration lottie-player {
+  .login-illustration dotlottie-wc {
     display: block !important;
     width: min(72vw, 280px) !important;
     height: min(42vw, 220px) !important;
@@ -2097,7 +2097,7 @@ a,
     height: 210px;
   }
 
-  .login-illustration lottie-player {
+  .login-illustration dotlottie-wc {
     display: block !important;
     width: min(70vw, 270px) !important;
     height: 175px !important;
@@ -2130,7 +2130,7 @@ a,
     height: 175px;
   }
 
-  .login-illustration lottie-player {
+  .login-illustration dotlottie-wc {
     width: 220px !important;
     height: 145px !important;
   }

@@ -1,6 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import { collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+import { readCache, writeCache } from "./cache.js";
 
 const sectionSelect = document.getElementById("section");
 const sectionHint = document.getElementById("sectionHint");
@@ -10,8 +11,12 @@ function rollToEmail(roll) { return `${roll}@attendance.app`; }
 async function loadSections() {
   if (!sectionSelect) return;
   try {
-    const snap = await getDocs(collection(db, "timetables"));
-    const sections = snap.docs.map(d => d.id).sort((a,b) => a.localeCompare(b));
+    let sections = readCache("sections", 5 * 60 * 1000);
+    if (!sections) {
+      const snap = await getDocs(collection(db, "timetables"));
+      sections = snap.docs.map(d => d.id).sort((a,b) => a.localeCompare(b));
+      writeCache("sections", sections);
+    }
     sectionSelect.innerHTML = `<option value="">Select your section</option>`;
     sections.forEach(section => {
       const option = document.createElement("option");

@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.12.4/dist/dotlottie-wc.js"></script>
 </head>
 <body class="bg">
 <header class="app-header">
@@ -37,7 +37,7 @@
     <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
     <div class="hero-orb"><span>✦</span></div>
     <div class="attendance-lottie-wrap">
-      <lottie-player class="attendance-lottie" src="assets/lottie/attendance-loader.json" background="transparent" speed="0.75" loop autoplay></lottie-player>
+      <dotlottie-wc class="attendance-lottie" src="assets/lottie/attendance-loader.json" backgroundColor="#00000000" speed="0.75" loop autoplay></dotlottie-wc>
     </div>
     <div class="hero-art-caption"><span class="art-caption-dot"></span> STAY ON TRACK</div>
   </div>
@@ -87,7 +87,7 @@
   <p class="week-footnote"><span aria-hidden="true">ⓘ</span> Upcoming classes are shown separately. “Not marked” means no attendance record was found for that class.</p>
 </section>
 
-<div class="whatsapp" onclick="openWAModal()"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"></div>
+<div class="whatsapp" onclick="openWAModal()"><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"></div>
 <div id="waModal" class="wa-modal">
   <div class="wa-box">
     <h3>WhatsApp Support</h3>

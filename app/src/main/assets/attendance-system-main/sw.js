@@ -1,4 +1,4 @@
-const CACHE_NAME = "attendance-hub-shell-v2";
+const CACHE_NAME = "attendance-hub-shell-v3";
 const APP_SHELL = [
   "./index.html",
   "./attendance.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./admin.html",
   "./css/style.css",
   "./js/pwa.js",
+  "./js/cache.js",
   "./js/attendance.js",
   "./js/firebase.js",
   "./js/auth.js",
@@ -52,14 +53,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(caches.match(request).then((cached) => {
-    const fresh = fetch(request).then((response) => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    });
-    return cached || fresh;
-  }));
+  // Network-first for same-origin assets keeps deployed fixes current; cache is the offline fallback.
+  event.respondWith(fetch(request).then((response) => {
+    if (response && response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  }).catch(() => caches.match(request)));
 });

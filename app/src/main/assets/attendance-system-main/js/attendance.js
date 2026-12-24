@@ -7,8 +7,11 @@ import {
   setDoc,
   collection,
   getDocs,
-  serverTimestamp
+  serverTimestamp,
+  runTransaction,
+  arrayUnion
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+import { readCache, writeCache, clearCache } from "./cache.js";
 
 
 // =====================================================
@@ -62,6 +65,40 @@ const sectionLabel = document.getElementById("sectionLabel");
 // =====================================================
 
 let SECTION = localStorage.getItem("section") || "";
+const timetableMemoryCache = new Map();
+const pendingAttendance = new Set();
+let summaryCache = new Map();
+let summaryReady = false;
+const HOLIDAY_CACHE_KEY = "holidays";
+const HISTORY_CACHE_KEY = `history:${roll}`;
+
+async function getTimetableData(section) {
+  if (!section) return null;
+  if (timetableMemoryCache.has(section)) return timetableMemoryCache.get(section);
+  const cacheKey = `studentTimetable:${section}`;
+  const cached = readCache(cacheKey, 5 * 60 * 1000);
+  if (cached) {
+    timetableMemoryCache.set(section, cached);
+    return cached;
+  }
+  const snap = await getDoc(doc(db, "timetables", section));
+  const data = snap.exists() ? snap.data() : null;
+  const value = { exists: Boolean(data), data };
+  timetableMemoryCache.set(section, value);
+  writeCache(cacheKey, value);
+  return value;
+}
+
+async function getHolidayCalendar() {
+  const cached = readCache(HOLIDAY_CACHE_KEY, 10 * 60 * 1000);
+  if (cached) return cached;
+  const snap = await getDocs(collection(db, "holidays"));
+  const holidays = snap.docs.map(item => ({ id: item.id, ...item.data() }));
+  writeCache(HOLIDAY_CACHE_KEY, holidays);
+  return holidays;
+}
+
+
 
 // Build a stable local YYYY-MM-DD date (locale formatting can vary by browser).
 function localDateISO(date = new Date()) {
@@ -208,35 +245,11 @@ function startClock() {
 // =====================================================
 
 async function isHoliday(date = today) {
-
-  // Check exact-date holiday
-  const snap = await getDoc(
-    doc(db, "holidays", date)
+  const holidays = await getHolidayCalendar();
+  return holidays.some(item =>
+    item.id === date ||
+    (item.type === "range" && item.endDate && item.id <= date && date <= item.endDate)
   );
-
-
-  if (snap.exists()) {
-    return true;
-  }
-
-
-  // Backward-compatible range holiday support
-  const all = await getDocs(
-    collection(db, "holidays")
-  );
-
-
-  return all.docs.some(d => {
-
-    const data = d.data();
-
-    return (
-      data.type === "range" &&
-      data.endDate &&
-      d.id <= date &&
-      date <= data.endDate
-    );
-  });
 }
 
 
@@ -267,156 +280,148 @@ async function loadSundayMsg() {
 // MARK ATTENDANCE
 // =====================================================
 
-window.markAttendance = async (
-  subject,
-  status
-) => {
+function updateTodayAttendanceCard(subject, status, marked) {
+  document.querySelectorAll(".today-class-card[data-subject-key]").forEach(card => {
+    if (card.dataset.subjectKey !== subject) return;
+    const label = card.querySelector(".attendance-status");
+    if (label) label.textContent = `Status: ${marked ? status.toUpperCase() : "NOT MARKED"}`;
+    const buttons = card.querySelector(".btn-row");
+    if (marked && buttons) buttons.outerHTML = `<div class="marked-note">✓ Attendance marked · ${status.toUpperCase()}</div>`;
+  });
+}
+
+function updateWeeklyAttendanceCard(subject, status) {
+  const todayCard = document.querySelector(`.weekly-day[data-week-date="${today}"]`);
+  if (!todayCard) return;
+  const target = [...todayCard.querySelectorAll(".weekly-class[data-subject-key]")]
+    .find(card => card.dataset.subjectKey === subject);
+  if (!target) return;
+  const badge = target.querySelector(".class-status");
+  const wasUnmarked = badge?.classList.contains("not-marked") || badge?.classList.contains("upcoming");
+  if (!wasUnmarked) return;
+
+  target.classList.remove("weekly-class-not-marked", "weekly-class-present", "weekly-class-absent", "weekly-class-upcoming");
+  target.classList.add(`weekly-class-${status}`);
+  if (badge) {
+    badge.className = `class-status ${status}`;
+    badge.textContent = status === "present" ? "Present" : "Absent";
+  }
+
+  const units = Number(target.dataset.attendanceUnits || 1);
+  const counts = { present: 0, absent: 0, pending: 0 };
+  todayCard.querySelectorAll(".weekly-class").forEach(row => {
+    const rowUnits = Number(row.dataset.attendanceUnits || 1);
+    const rowBadge = row.querySelector(".class-status");
+    if (rowBadge?.classList.contains("present")) counts.present += rowUnits;
+    else if (rowBadge?.classList.contains("absent")) counts.absent += rowUnits;
+    else if (rowBadge?.classList.contains("not-marked")) counts.pending += rowUnits;
+  });
+  const daySummary = todayCard.querySelector(".weekly-day-summary");
+  if (daySummary) {
+    daySummary.textContent = `${counts.present} present · ${counts.absent} absent${counts.pending ? ` · ${counts.pending} not marked` : ""}`;
+  }
+
+  const presentTotal = document.querySelector(".week-stat-present strong");
+  const absentTotal = document.querySelector(".week-stat-absent strong");
+  const pendingTotal = document.querySelector(".week-stat-not-marked strong");
+  if (presentTotal) presentTotal.textContent = String(Number(presentTotal.textContent || 0) + (status === "present" ? units : 0));
+  if (absentTotal) absentTotal.textContent = String(Number(absentTotal.textContent || 0) + (status === "absent" ? units : 0));
+  if (pendingTotal) pendingTotal.textContent = String(Math.max(0, Number(pendingTotal.textContent || 0) - units));
+}
+
+function updateSummaryCardOptimistically(subject, status, units) {
+  if (!summaryReady) return;
+  const current = summaryCache.get(subject) || { present: 0, total: 0 };
+  const present = Number(current.present || 0) + (status === "present" ? units : 0);
+  const total = Number(current.total || 0) + units;
+  summaryCache.set(subject, { ...current, present, total });
+
+  const card = [...(summaryBox?.querySelectorAll(".summary-card") || [])]
+    .find(item => item.dataset.subjectKey === subject);
+  if (!card) return;
+
+  const percent = total ? Math.round((present / total) * 100) : 0;
+  const colorClass = percent >= 80 ? "green" : percent >= 65 ? "yellow" : "red";
+  const presentNext = ((present + units) / (total + units)) * 100;
+  const absentNext = (present / (total + units)) * 100;
+  const needed = present >= 0.8 * total ? 0 : Math.ceil((0.8 * total - present) / (0.2 * units));
+
+  const badge = card.querySelector(".attendance-badge");
+  const count = card.querySelector(".class-count");
+  const fill = card.querySelector(".fill");
+  const scenarios = card.querySelectorAll(".scenario strong");
+  const target = card.querySelector(".target-box strong");
+  const percentLabel = card.querySelector(".percent");
+
+  if (badge) { badge.textContent = `${percent}%`; badge.className = `attendance-badge ${colorClass}`; }
+  if (count) count.textContent = `${present} / ${total} classes present`;
+  if (fill) { fill.className = `fill ${colorClass}`; fill.style.setProperty("--target-width", `${Math.min(percent, 100)}%`); }
+  if (scenarios[0]) scenarios[0].textContent = `${presentNext.toFixed(1)}%`;
+  if (scenarios[1]) scenarios[1].textContent = `${absentNext.toFixed(1)}%`;
+  if (target) target.textContent = needed === 0 ? "Already ≥ 80%" : `Attend next ${needed} class${needed === 1 ? "" : "es"}`;
+  if (percentLabel) { percentLabel.dataset.target = String(percent); percentLabel.textContent = `${percent}%`; }
+}
+
+window.markAttendance = async (subject, status) => {
+  const key = String(subject || "").trim();
+  if (!key || !["present", "absent"].includes(status) || pendingAttendance.has(key)) return;
 
   try {
-
-    if (
-      !subject ||
-      !["present", "absent"].includes(status)
-    ) {
-      return;
-    }
-
-
-    // Don't allow marking on holiday
     if (await isHoliday()) {
+      alert("Attendance cannot be marked on a holiday.");
       return;
     }
 
+    pendingAttendance.add(key);
+    updateTodayAttendanceCard(key, status, true);
+    updateWeeklyAttendanceCard(key, status);
+    const units = getAttendanceUnits(key);
+    const previousSummary = summaryCache.has(key) ? { ...summaryCache.get(key) } : null;
+    updateSummaryCardOptimistically(key, status, units);
 
-    // Daily attendance document
-    const dailyRef = doc(
-      db,
-      "attendance",
-      today,
-      "students",
-      roll,
-      "subjects",
-      subject
-    );
+    const dailyRef = doc(db, "attendance", today, "students", roll, "subjects", key);
+    const studentRef = doc(db, "attendance", today, "students", roll);
+    const summaryRef = doc(db, "attendanceSummary", roll, "subjects", key);
 
+    try {
+      const result = await runTransaction(db, async transaction => {
+        const [dailySnap, summarySnap] = await Promise.all([
+          transaction.get(dailyRef),
+          transaction.get(summaryRef)
+        ]);
+        if (dailySnap.exists() && dailySnap.data().marked === true) return { alreadyMarked: true };
 
-    const dailySnap =
-      await getDoc(dailyRef);
+        const oldSummary = summarySnap.exists() ? summarySnap.data() : {};
+        const present = Number(oldSummary.present || 0) + (status === "present" ? units : 0);
+        const total = Number(oldSummary.total || 0) + units;
+        const timestamp = serverTimestamp();
 
+        transaction.set(studentRef, { uid, roll, section: SECTION, historyEntries: arrayUnion({ date: today, subject: key, status }), lastAttendanceDate: today }, { merge: true });
+        transaction.set(dailyRef, {
+          uid, roll, date: today, subject: key, status, marked: true, timestamp
+        }, { merge: true });
+        transaction.set(summaryRef, { present, total, updatedAt: timestamp }, { merge: true });
+        return { alreadyMarked: false };
+      });
 
-    // Already marked
-    if (
-      dailySnap.exists() &&
-      dailySnap.data().marked === true
-    ) {
-
-      return;
+      if (result.alreadyMarked) {
+        if (previousSummary) summaryCache.set(key, previousSummary);
+        await Promise.allSettled([loadToday(), loadWeeklyTimetable(), loadSummary()]);
+        return;
+      }
+      clearCache(HISTORY_CACHE_KEY);
+      if (!summaryReady || !previousSummary) await loadSummary();
+    } catch (error) {
+      if (previousSummary) summaryCache.set(key, previousSummary);
+      else summaryCache.delete(key);
+      await Promise.allSettled([loadToday(), loadWeeklyTimetable(), loadSummary()]);
+      throw error;
     }
-
-
-    // Create/update student attendance
-    await setDoc(
-      doc(
-        db,
-        "attendance",
-        today,
-        "students",
-        roll
-      ),
-      {
-        uid,
-        roll,
-        section: SECTION
-      },
-      {
-        merge: true
-      }
-    );
-
-
-    // Save today's attendance
-    await setDoc(
-      dailyRef,
-      {
-        status,
-        marked: true,
-        timestamp: serverTimestamp()
-      },
-      {
-        merge: true
-      }
-    );
-
-
-    // =================================================
-    // UPDATE SUMMARY
-    // =================================================
-
-    const summaryRef = doc(
-      db,
-      "attendanceSummary",
-      roll,
-      "subjects",
-      subject
-    );
-
-
-    const sumSnap =
-      await getDoc(summaryRef);
-
-
-    let present = sumSnap.exists()
-      ? Number(
-          sumSnap.data().present || 0
-        )
-      : 0;
-
-
-    let total = sumSnap.exists()
-      ? Number(
-          sumSnap.data().total || 0
-        )
-      : 0;
-
-
-    // Count practical (PR) sessions as three classes; regular sessions as one.
-    const attendanceUnits = getAttendanceUnits(subject);
-    total += attendanceUnits;
-
-    if (status === "present") {
-      present += attendanceUnits;
-    }
-
-
-    await setDoc(
-      summaryRef,
-      {
-        present,
-        total
-      },
-      {
-        merge: true
-      }
-    );
-
-
-    // Reload dashboard
-    await Promise.all([
-      loadToday(),
-      loadWeeklyTimetable(),
-      loadSummary()
-    ]);
-
   } catch (error) {
-
-    console.error(
-      "Attendance marking error:",
-      error
-    );
-
-    alert(
-      "Unable to save attendance. Please try again."
-    );
+    console.error("Attendance marking error:", error);
+    alert("Unable to save attendance. Please try again.");
+  } finally {
+    pendingAttendance.delete(key);
   }
 };
 
@@ -504,14 +509,14 @@ async function loadWeeklyTimetable() {
 
     const weekDates = getWeekDates(selectedWeekOffset);
     updateWeekControls(weekDates);
-    const timetableSnap = await getDoc(doc(db, "timetables", section));
-    if (!timetableSnap.exists()) {
+    const timetableResult = await getTimetableData(section);
+    if (!timetableResult?.exists) {
       box.innerHTML = `<div class="card center"><h3>Timetable not found</h3><p>No timetable configured for <b>${esc(section)}</b>.</p></div>`;
       updateWeekStats({ present: 0, absent: 0, notMarked: 0, scheduled: 0 });
       return;
     }
 
-    const timetable = timetableSnap.data();
+    const timetable = timetableResult.data;
     const todayISO = localDateISO();
     const todayIndex = weekDates.findIndex((entry) => entry.iso === todayISO);
     const displayDates = selectedWeekOffset === 0 && todayIndex >= 0
@@ -550,29 +555,30 @@ async function loadWeeklyTimetable() {
         const subject = String(item?.subject || "").trim();
         if (!subject) return "";
         const time = String(item?.time || "").trim();
+        const units = getAttendanceUnits(subject);
         const status = statuses.get(normalizeSubject(subject));
         let statusLabel = "Not marked";
         let statusClass = "not-marked";
         if (status === "present") {
           statusLabel = "Present";
           statusClass = "present";
-          dayPresent++;
-          totals.present++;
+          dayPresent += units;
+          totals.present += units;
         } else if (status === "absent") {
           statusLabel = "Absent";
           statusClass = "absent";
-          dayAbsent++;
-          totals.absent++;
+          dayAbsent += units;
+          totals.absent += units;
         } else if (isFuture) {
           statusLabel = "Upcoming";
           statusClass = "upcoming";
         } else {
-          dayUnmarked++;
-          totals.notMarked++;
+          dayUnmarked += units;
+          totals.notMarked += units;
         }
-        totals.scheduled++;
+        totals.scheduled += units;
         return `
-          <div class="weekly-class weekly-class-${statusClass}">
+          <div class="weekly-class weekly-class-${statusClass}" data-subject-key="${esc(normalizeSubject(subject))}" data-attendance-units="${units}">
             <span class="weekly-class-number">${index + 1}</span>
             <div class="weekly-class-copy">
               <strong>${esc(subject)}</strong>
@@ -583,7 +589,7 @@ async function loadWeeklyTimetable() {
         `;
       }).join("");
 
-      const countLabel = entries.filter((item) => String(item?.subject || "").trim()).length;
+      const countLabel = entries.reduce((sum, item) => sum + (String(item?.subject || "").trim() ? getAttendanceUnits(item.subject) : 0), 0);
       const dayState = countLabel
         ? `${dayPresent} present · ${dayAbsent} absent${dayUnmarked ? ` · ${dayUnmarked} not marked` : ""}`
         : "Free day";
@@ -638,17 +644,10 @@ async function loadToday() {
 
 
     // Get timetable
-    const tt = await getDoc(
-      doc(
-        db,
-        "timetables",
-        SECTION
-      )
-    );
-
+    const timetableResult = await getTimetableData(SECTION);
 
     // Timetable doesn't exist
-    if (!tt.exists()) {
+    if (!timetableResult?.exists) {
 
       todayBox.innerHTML =
         `<div class="card center">
@@ -664,7 +663,7 @@ async function loadToday() {
 
 
     // Get today's classes
-    const timetableData = tt.data();
+    const timetableData = timetableResult.data;
 
     const classes =
       Array.isArray(timetableData[day])
@@ -688,115 +687,36 @@ async function loadToday() {
     }
 
 
+    // One Firestore read for all of today's subjects.
+    const attendanceSnap = await getDocs(collection(db, "attendance", today, "students", roll, "subjects"));
+    const attendanceBySubject = new Map(
+      attendanceSnap.docs.map(record => [normalizeSubject(record.id), record.data() || {}])
+    );
     const html = [];
 
-
-    // =================================================
-    // BUILD CLASS CARDS
-    // =================================================
-
     for (const c of classes) {
+      const key = normalizeSubject(c.subject);
+      if (!key) continue;
+      const attendance = attendanceBySubject.get(key);
+      const marked = attendance?.marked === true;
+      const statusText = marked ? String(attendance.status || "absent").toUpperCase() : "NOT MARKED";
 
-      const key =
-        normalizeSubject(c.subject);
-
-
-      if (!key) {
-        continue;
-      }
-
-
-      // Attendance reference
-      const ref = doc(
-        db,
-        "attendance",
-        today,
-        "students",
-        roll,
-        "subjects",
-        key
-      );
-
-
-      const snap =
-        await getDoc(ref);
-
-
-      // Status
-      const statusText =
-        snap.exists()
-          ? String(
-              snap.data().status ||
-              "absent"
-            ).toUpperCase()
-          : "NOT MARKED";
-
-
-      // Marked?
-      const marked =
-        snap.exists() &&
-        snap.data().marked === true;
-
-
-      // Card
       html.push(`
-
-        <div class="card">
-
-          <h3>
-            ${esc(c.subject)}
-          </h3>
-
-          <div class="time">
-            ${esc(c.time || "")}
-          </div>
-
-          <b>
-            Status:
-            ${esc(statusText)}
-          </b>
-
-
+        <div class="card today-class-card" data-subject-key="${esc(key)}">
+          <h3>${esc(c.subject)}</h3>
+          <div class="time">${esc(c.time || "")}</div>
+          <b class="attendance-status">Status: ${esc(statusText)}</b>
           ${
             !marked
-
-              ? `
-
-                <div class="btn-row">
-
-                  <button
-                    class="present-btn"
-                    onclick="markAttendance('${esc(key)}','present')"
-                  >
-                    Present
-                  </button>
-
-
-                  <button
-                    class="absent-btn"
-                    onclick="markAttendance('${esc(key)}','absent')"
-                  >
-                    Absent
-                  </button>
-
-                </div>
-
-              `
-
-              : `
-
-                <div class="marked-note">
-                  ✓ Attendance marked
-                </div>
-
-              `
+              ? `<div class="btn-row">
+                  <button class="present-btn" onclick="markAttendance('${esc(key)}','present')">Present</button>
+                  <button class="absent-btn" onclick="markAttendance('${esc(key)}','absent')">Absent</button>
+                </div>`
+              : `<div class="marked-note">✓ Attendance marked · ${esc(statusText)}</div>`
           }
-
         </div>
-
       `);
     }
-
 
     // Display cards
     todayBox.innerHTML =
@@ -834,6 +754,21 @@ async function loadToday() {
 // =====================================================
 
 async function loadSummary() {
+  if (!summaryBox) return;
+  summaryBox.innerHTML = `<div class="card center">Loading attendance...</div>`;
+  try {
+    const snap = await getDocs(collection(db, "attendanceSummary", roll, "subjects"));
+    summaryCache = new Map(snap.docs.map(item => [item.id, item.data() || {}]));
+    summaryReady = true;
+    await renderSummaryCards();
+  } catch (error) {
+    console.error("Attendance summary error:", error);
+    summaryBox.innerHTML = `<div class="card center"><h3>⚠️ Unable to load attendance</h3><p>Please refresh the page.</p></div>`;
+    throw error;
+  }
+}
+
+async function renderSummaryCards() {
 
   if (!summaryBox) {
     return;
@@ -848,18 +783,11 @@ async function loadSummary() {
 
   try {
 
-    const snap = await getDocs(
-      collection(
-        db,
-        "attendanceSummary",
-        roll,
-        "subjects"
-      )
-    );
+
 
 
     // No attendance
-    if (snap.empty) {
+    if (summaryCache.size === 0) {
 
       summaryBox.innerHTML =
         `<div class="card center">
@@ -877,9 +805,7 @@ async function loadSummary() {
     // BUILD SUBJECT SUMMARY CARDS
     // =================================================
 
-    snap.forEach(d => {
-
-      const data = d.data();
+    for (const [subject, data] of summaryCache.entries()) {
 
 
       const present =
@@ -900,7 +826,7 @@ async function loadSummary() {
 
 
       // A practical (PR) session contributes three attendance units.
-      const nextClassUnits = getAttendanceUnits(d.id);
+      const nextClassUnits = getAttendanceUnits(subject);
 
       // If the next class is present
       const presentNext =
@@ -922,7 +848,7 @@ async function loadSummary() {
           ? 0
           : Math.ceil(
               (0.80 * total - present) /
-              0.20
+              (0.20 * nextClassUnits)
             );
 
 
@@ -937,12 +863,12 @@ async function loadSummary() {
 
       cards.push(`
 
-        <div class="summary-card">
+        <div class="summary-card" data-subject-key="${esc(subject)}">
 
           <div class="summary-head">
 
             <h3>
-              ${esc(d.id)}
+              ${esc(subject)}
             </h3>
 
             <span
@@ -1044,7 +970,7 @@ async function loadSummary() {
         </div>
 
       `);
-    });
+    }
 
 
     // Display summary
