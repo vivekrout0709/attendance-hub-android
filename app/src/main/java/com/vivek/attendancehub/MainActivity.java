@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
                 String latestVersionName = manifest.optString("versionName", "");
                 String apkUrl = manifest.optString("apkUrl", "");
                 String notes = manifest.optString("releaseNotes", "Bug fixes and improvements.");
+                String expectedSha256 = manifest.optString("sha256", "");
 
                 PackageInfo currentPackage = getPackageManager().getPackageInfo(getPackageName(), 0);
                 long currentVersionCode = Build.VERSION.SDK_INT >= 28
@@ -142,8 +143,9 @@ public class MainActivity extends Activity {
 
                 if (latestVersionCode > currentVersionCode
                         && !latestVersionName.isEmpty()
-                        && apkUrl.startsWith("https://github.com/")) {
-                    runOnUiThread(() -> showUpdateDialog(latestVersionName, apkUrl, notes));
+                        && apkUrl.startsWith("https://github.com/")
+                        && expectedSha256.matches("(?i)[0-9a-f]{64}")) {
+                    runOnUiThread(() -> showUpdateDialog(latestVersionName, apkUrl, notes, expectedSha256));
                 }
             } catch (Exception error) {
                 Log.d(TAG, "Update check skipped: " + error.getMessage());
@@ -153,7 +155,7 @@ public class MainActivity extends Activity {
         }, "attendance-update-check").start();
     }
 
-    private void showUpdateDialog(String versionName, String apkUrl, String notes) {
+    private void showUpdateDialog(String versionName, String apkUrl, String notes, String expectedSha256) {
         if (isFinishing() || updatePromptShown) return;
         updatePromptShown = true;
 
@@ -162,13 +164,13 @@ public class MainActivity extends Activity {
                 .setMessage("Version " + versionName + " is ready.\n\n" + notes
                         + "\n\nDownload and install it now?")
                 .setCancelable(true)
-                .setPositiveButton("Update", (dialog, which) -> downloadUpdate(apkUrl, versionName))
+                .setPositiveButton("Update", (dialog, which) -> downloadUpdate(apkUrl, versionName, expectedSha256))
                 .setNegativeButton("Later", (dialog, which) -> updatePromptShown = false)
                 .setOnCancelListener(dialog -> updatePromptShown = false)
                 .show();
     }
 
-    private void downloadUpdate(String apkUrl, String versionName) {
+    private void downloadUpdate(String apkUrl, String versionName, String expectedSha256) {
         ProgressDialog progress = new ProgressDialog(this);
         progress.setTitle("Downloading update");
         progress.setMessage("Downloading Attendance Hub " + versionName + "…");
@@ -222,6 +224,10 @@ public class MainActivity extends Activity {
                 if (apkFile.length() < 100000) {
                     throw new IllegalStateException("Downloaded APK is unexpectedly small");
                 }
+                String actualSha256 = calculateSha256(apkFile);
+                if (!expectedSha256.equalsIgnoreCase(actualSha256)) {
+                    throw new IllegalStateException("Downloaded APK checksum does not match the release manifest.");
+                }
 
                 File finalApkFile = apkFile;
                 runOnUiThread(() -> {
@@ -245,6 +251,23 @@ public class MainActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         }, "attendance-update-download").start();
+    }
+
+
+    private String calculateSha256(File file) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new java.io.FileInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                digest.update(buffer, 0, count);
+            }
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte value : digest.digest()) {
+            hex.append(String.format("%02x", value & 0xff));
+        }
+        return hex.toString();
     }
 
     private void requestInstallPermissionAndInstall() {
