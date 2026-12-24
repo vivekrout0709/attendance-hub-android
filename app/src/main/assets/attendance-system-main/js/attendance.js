@@ -8,7 +8,8 @@ import {
   collection,
   getDocs,
   serverTimestamp,
-  runTransaction
+  runTransaction,
+  arrayUnion
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 import { readCache, writeCache, clearCache } from "./cache.js";
 
@@ -96,9 +97,7 @@ async function getHolidayCalendar() {
   return holidays;
 }
 
-function historyRecordId(date, subject) {
-  return `${date}__${encodeURIComponent(String(subject || "")).replace(/%/g, "_")}`;
-}
+
 
 // Build a stable local YYYY-MM-DD date (locale formatting can vary by browser).
 function localDateISO(date = new Date()) {
@@ -358,7 +357,6 @@ window.markAttendance = async (subject, status) => {
     const dailyRef = doc(db, "attendance", today, "students", roll, "subjects", key);
     const studentRef = doc(db, "attendance", today, "students", roll);
     const summaryRef = doc(db, "attendanceSummary", roll, "subjects", key);
-    const historyRef = doc(db, "attendanceHistory", roll, "records", historyRecordId(today, key));
 
     try {
       const result = await runTransaction(db, async transaction => {
@@ -373,14 +371,11 @@ window.markAttendance = async (subject, status) => {
         const total = Number(oldSummary.total || 0) + units;
         const timestamp = serverTimestamp();
 
-        transaction.set(studentRef, { uid, roll, section: SECTION }, { merge: true });
+        transaction.set(studentRef, { uid, roll, section: SECTION, historyEntries: arrayUnion({ date: today, subject: key, status }) }, { merge: true });
         transaction.set(dailyRef, {
           uid, roll, date: today, subject: key, status, marked: true, timestamp
         }, { merge: true });
         transaction.set(summaryRef, { present, total, updatedAt: timestamp }, { merge: true });
-        transaction.set(historyRef, {
-          roll, date: today, subject: key, status, marked: true, timestamp
-        }, { merge: true });
         return { alreadyMarked: false };
       });
 
