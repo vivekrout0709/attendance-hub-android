@@ -1,4 +1,4 @@
-const CACHE_NAME = "attendance-hub-shell-v5";
+const CACHE_NAME = "attendance-hub-shell-v6";
 const APP_SHELL = [
   "./index.html",
   "./attendance.html",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./js/pwa.js",
   "./js/cache.js",
   "./js/student-ui.js",
+  "./js/weather-theme.js",
   "./js/attendance.js",
   "./js/firebase.js",
   "./js/auth.js",
