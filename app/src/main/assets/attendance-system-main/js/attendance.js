@@ -393,7 +393,7 @@ window.markAttendance = async (subject, status) => {
         const total = Number(oldSummary.total || 0) + units;
         const timestamp = serverTimestamp();
 
-        transaction.set(studentRef, { uid, roll, section: SECTION, historyEntries: arrayUnion({ date: today, subject: key, status }) }, { merge: true });
+        transaction.set(studentRef, { uid, roll, section: SECTION, historyEntries: arrayUnion({ date: today, subject: key, status }), lastAttendanceDate: today }, { merge: true });
         transaction.set(dailyRef, {
           uid, roll, date: today, subject: key, status, marked: true, timestamp
         }, { merge: true });
