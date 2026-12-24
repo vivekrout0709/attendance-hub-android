@@ -972,3 +972,5 @@ body.student-redesign {
   .student-redesign .hub-appearance-option,
   .student-redesign .hub-more-menu-item {transition:none!important;}
 }
+
+.student-redesign .student-notice-shortcut svg {width:21px;height:21px;display:block;}
