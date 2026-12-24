@@ -62,7 +62,10 @@
   });
 
   function refreshProfile() {
-    const welcome = $("welcomeName");
+    $("attendanceSubjectSearch")?.addEventListener("input", () => applySummaryFilter(activeSummaryFilter));
+  $("attendanceSubjectSort")?.addEventListener("change", () => applySummaryFilter(activeSummaryFilter));
+
+  const welcome = $("welcomeName");
     const nameText = welcome ? welcome.textContent.trim() : "";
     const cleanName = nameText
       .replace(/^welcome(?:\s+back)?[,]?\s*/i, "")
@@ -85,16 +88,14 @@
     const cards = [...summary.querySelectorAll(".summary-card")];
     let present = 0;
     let total = 0;
-
+    let belowTarget = 0;
     cards.forEach((card) => {
       const countText = card.querySelector(".class-count")?.textContent || "";
       const match = countText.match(/(\d+)\s*\/\s*(\d+)/);
-      if (match) {
-        present += Number(match[1]);
-        total += Number(match[2]);
-      }
+      if (match) { present += Number(match[1]); total += Number(match[2]); }
+      const percent = Number(card.dataset.percent || card.querySelector(".attendance-badge")?.textContent?.replace("%", "") || 0);
+      if (percent < 80) belowTarget += 1;
     });
-
     const percent = total > 0 ? Math.round((present / total) * 100) : null;
     const ring = $("overallRing");
     const percentLabel = $("overallPercent");
@@ -102,19 +103,21 @@
     if (ring && percent !== null) ring.style.setProperty("--progress", percent + "%");
     if (percentLabel) percentLabel.textContent = percent === null ? "—" : percent + "%";
     if (detailText) detailText.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
-
     const attendanceRing = $("attendanceRing");
     const attendancePercent = $("attendancePercent");
     const attendanceUnits = $("attendanceTotalUnits");
     if (attendanceRing && percent !== null) attendanceRing.style.setProperty("--progress", percent + "%");
     if (attendancePercent) attendancePercent.textContent = percent === null ? "—" : percent + "%";
     if (attendanceUnits) attendanceUnits.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
-
-    // Home owns the live summary cards. Mirror them into the Attendance tab
-    // without another database read or another attendance calculation.
+    const riskCount = $("attendanceBelowTarget");
+    if (riskCount) {
+      riskCount.textContent = belowTarget ? belowTarget + " subject" + (belowTarget === 1 ? "" : "s") + " below 80%" : (cards.length ? "All subjects are at or above 80%" : "No subject totals yet");
+      riskCount.classList.toggle("is-clear", cards.length > 0 && belowTarget === 0);
+    }
+    // Mirror existing home summary cards; no extra Firestore reads or alternate calculation.
     const detail = $("summaryDetail");
-    if (detail && summary) {
-      detail.replaceChildren(...[...summary.children].map((card) => card.cloneNode(true)));
+    if (detail) {
+      detail.replaceChildren(...cards.map((card) => card.cloneNode(true)));
       applySummaryFilter(activeSummaryFilter);
     }
   }
@@ -154,18 +157,36 @@
     activeSummaryFilter = filter || "all";
     const detail = $("summaryDetail");
     if (!detail) return;
-    detail.querySelectorAll(".summary-card").forEach((card) => {
-      const text = card.querySelector(".attendance-badge")?.textContent || "0";
-      const percent = Number.parseInt(text, 10) || 0;
-      const visible =
-        activeSummaryFilter === "all" ||
-        (activeSummaryFilter === "below" && percent < 80) ||
-        (activeSummaryFilter === "target" && percent >= 80);
+    const search = ($("attendanceSubjectSearch")?.value || "").trim().toLocaleLowerCase();
+    const sort = $("attendanceSubjectSort")?.value || "lowest";
+    const cards = [...detail.querySelectorAll(".summary-card")];
+    cards.sort((a, b) => {
+      const ap = Number(a.dataset.percent || 0);
+      const bp = Number(b.dataset.percent || 0);
+      if (sort === "highest") return bp - ap || a.dataset.subjectKey.localeCompare(b.dataset.subjectKey);
+      if (sort === "name") return a.dataset.subjectKey.localeCompare(b.dataset.subjectKey);
+      return ap - bp || a.dataset.subjectKey.localeCompare(b.dataset.subjectKey);
+    });
+    let visibleCount = 0;
+    const counts = { all: cards.length, below: 0, target: 0 };
+    cards.forEach((card) => {
+      const percent = Number(card.dataset.percent || 0);
+      if (percent < 80) counts.below += 1; else counts.target += 1;
+      const matchesFilter = activeSummaryFilter === "all" || (activeSummaryFilter === "below" && percent < 80) || (activeSummaryFilter === "target" && percent >= 80);
+      const matchesSearch = (card.dataset.subjectKey || "").toLocaleLowerCase().includes(search);
+      const visible = matchesFilter && matchesSearch;
       card.hidden = !visible;
+      if (visible) visibleCount += 1;
+      detail.appendChild(card);
     });
+    document.querySelectorAll("[data-filter-count]").forEach((count) => { count.textContent = String(counts[count.dataset.filterCount] ?? 0); });
     document.querySelectorAll("[data-summary-filter]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.summaryFilter === activeSummaryFilter);
+      const active = button.dataset.summaryFilter === activeSummaryFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    const empty = $("summaryEmptyState");
+    if (empty) empty.hidden = visibleCount > 0;
   }
 
   document.querySelectorAll("[data-summary-filter]").forEach((button) => {

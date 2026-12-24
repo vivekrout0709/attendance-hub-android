@@ -33,6 +33,14 @@
             <h2 id="welcomeName">Welcome 👋</h2>
             <p class="hero-subtitle">Keep moving forward. Your academic progress, all in one place.</p>
             <span class="hero-section-pill" id="heroSection">SECTION · —</span>
+            <div class="hub-datetime-row hero-time-row" aria-label="Current local date and time">
+              <span class="hub-datetime-icon" aria-hidden="true">◷</span>
+              <div class="hub-datetime-copy">
+                <small>LOCAL DATE &amp; TIME</small>
+                <p id="liveDateTime">Loading current date and time…</p>
+              </div>
+              <span class="hub-live-indicator"><i></i> LIVE</span>
+            </div>
           </div>
           <div class="hero-artwork" aria-hidden="true">
             <span class="hero-sky-orb" aria-hidden="true"></span>
@@ -40,15 +48,7 @@
           </div>
         </section>
 
-        <section class="hub-datetime-card" aria-label="Current local date, time and weather">
-          <div class="hub-datetime-row">
-            <span class="hub-datetime-icon" aria-hidden="true">◷</span>
-            <div class="hub-datetime-copy">
-              <small>DATE &amp; TIME</small>
-              <p id="liveDateTime">Loading current date and time…</p>
-            </div>
-            <span class="hub-live-indicator"><i></i> LIVE</span>
-          </div>
+        <section class="hub-weather-card" aria-label="Current local weather">
           <div class="hub-weather-strip" id="hubWeatherStrip" aria-live="polite">
             <span class="hub-weather-icon" id="hubWeatherIcon" aria-hidden="true">☀️</span>
             <div class="hub-weather-copy">
@@ -141,31 +141,52 @@
           <h2>Attendance insights</h2>
           <p>Review subject-wise progress and the path toward 80%.</p>
         </div>
-        <section class="hub-overview-card" aria-live="polite">
-          <div class="overview-ring" id="attendanceRing">
+        <section class="hub-overview-card attendance-overview-card" aria-live="polite">
+          <div class="overview-ring" id="attendanceRing" role="img" aria-label="Overall attendance percentage">
             <strong id="attendancePercent">—</strong>
             <small>Overall</small>
           </div>
           <div class="overview-copy">
+            <span class="attendance-overview-kicker">SEMESTER SNAPSHOT</span>
             <h2>Semester progress</h2>
-            <p>Attendance is calculated using your existing subject totals.</p>
+            <p>Your combined attendance, calculated with your existing subject totals.</p>
             <span class="overview-total" id="attendanceTotalUnits">Loading summary…</span>
+            <span class="attendance-risk-count" id="attendanceBelowTarget">Checking subject targets…</span>
           </div>
         </section>
-        <section class="hub-section">
+        <section class="hub-section attendance-subject-section">
           <div class="hub-section-heading">
             <div>
               <h2>Subject-wise attendance</h2>
-              <p>Next-class impact and 80% target planning</p>
+              <p>Find a subject, check your next-class impact and plan for 80%.</p>
             </div>
           </div>
-          <div class="hub-filter-row" role="group" aria-label="Filter subjects">
-            <button class="hub-filter active" type="button" data-summary-filter="all">All subjects</button>
-            <button class="hub-filter" type="button" data-summary-filter="below">Below 80%</button>
-            <button class="hub-filter" type="button" data-summary-filter="target">80% and above</button>
+          <div class="attendance-tools">
+            <label class="attendance-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="attendanceSubjectSearch" type="search" autocomplete="off" placeholder="Search subjects…" aria-label="Search subjects">
+            </label>
+            <label class="attendance-sort">
+              <span class="sr-only">Sort subjects</span>
+              <select id="attendanceSubjectSort" aria-label="Sort subjects">
+                <option value="lowest">Lowest first</option>
+                <option value="highest">Highest first</option>
+                <option value="name">Subject name</option>
+              </select>
+            </label>
           </div>
-          <div class="container" id="summaryDetail" aria-live="polite">
+          <div class="hub-filter-row attendance-filter-row" role="group" aria-label="Filter subjects">
+            <button class="hub-filter active" type="button" data-summary-filter="all" aria-pressed="true"><span>All subjects</span><b data-filter-count="all">0</b></button>
+            <button class="hub-filter" type="button" data-summary-filter="below" aria-pressed="false"><span>Below 80%</span><b data-filter-count="below">0</b></button>
+            <button class="hub-filter" type="button" data-summary-filter="target" aria-pressed="false"><span>80% and above</span><b data-filter-count="target">0</b></button>
+          </div>
+          <div class="container attendance-subject-list" id="summaryDetail" aria-live="polite">
             <div class="card center">Loading attendance…</div>
+          </div>
+          <div class="attendance-empty-state" id="summaryEmptyState" hidden>
+            <span aria-hidden="true">⌕</span>
+            <strong>No matching subjects</strong>
+            <p>Try another search or change the selected filter.</p>
           </div>
         </section>
       </section>

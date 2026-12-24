@@ -772,242 +772,61 @@ async function loadSummary() {
 }
 
 async function renderSummaryCards() {
-
-  if (!summaryBox) {
-    return;
-  }
-
-
-  summaryBox.innerHTML =
-    `<div class="card center">
-      Loading attendance...
-    </div>`;
-
-
+  if (!summaryBox) return;
+  summaryBox.innerHTML = '<div class="card center">Loading attendance…</div>';
   try {
-
-
-
-
-    // No attendance
     if (summaryCache.size === 0) {
-
-      summaryBox.innerHTML =
-        `<div class="card center">
-          No attendance data yet
-        </div>`;
-
+      summaryBox.innerHTML = '<div class="card center">No attendance data yet</div>';
       return;
     }
-
-
     const cards = [];
-
-
-    // =================================================
-    // BUILD SUBJECT SUMMARY CARDS
-    // =================================================
-
     for (const [subject, data] of summaryCache.entries()) {
-
-
-      const present =
-        Number(data.present || 0);
-
-
-      const total =
-        Number(data.total || 0);
-
-
-      // Current percentage
-      const percent =
-        total
-          ? Math.round(
-              (present / total) * 100
-            )
-          : 0;
-
-
-      // A practical (PR) session contributes three attendance units.
+      const present = Number(data.present || 0);
+      const total = Number(data.total || 0);
+      const percent = total ? Math.round((present / total) * 100) : 0;
+      // Preserve existing weighting: practical (PR) = 3 units, theory = 1 unit.
       const nextClassUnits = getAttendanceUnits(subject);
-
-      // If the next class is present
-      const presentNext =
-        ((present + nextClassUnits) /
-          (total + nextClassUnits)) *
-        100;
-
-
-      // If the next class is absent
-      const absentNext =
-        (present /
-          (total + nextClassUnits)) *
-        100;
-
-
-      // Classes needed to reach 80%
-      const needed =
-        present >= 0.80 * total
-          ? 0
-          : Math.ceil(
-              (0.80 * total - present) /
-              (0.20 * nextClassUnits)
-            );
-
-
-      // Colour
-      const colorClass =
-        percent >= 80
-          ? "green"
-          : percent >= 65
-            ? "yellow"
-            : "red";
-
-
-      cards.push(`
-
-        <div class="summary-card" data-subject-key="${esc(subject)}">
-
-          <div class="summary-head">
-
-            <h3>
-              ${esc(subject)}
-            </h3>
-
-            <span
-              class="attendance-badge ${colorClass}"
-            >
-              ${percent}%
-            </span>
-
-          </div>
-
-
-          <p class="class-count">
-            ${present} / ${total}
-            classes present
-          </p>
-
-
-          <div class="progress">
-
-            <div
-              class="fill ${colorClass}"
-              style="--target-width:${Math.min(
-                percent,
-                100
-              )}%"
-            ></div>
-
-          </div>
-
-
-          <div class="scenario-grid">
-
-            <div
-              class="scenario present-scenario"
-            >
-
-              <span>
-                Next Class Present
-              </span>
-
-              <strong>
-                ${presentNext.toFixed(1)}%
-              </strong>
-
-            </div>
-
-
-            <div
-              class="scenario absent-scenario"
-            >
-
-              <span>
-                Next Class Absent
-              </span>
-
-              <strong>
-                ${absentNext.toFixed(1)}%
-              </strong>
-
-            </div>
-
-          </div>
-
-
-          <div class="target-box">
-
-            <span>
-              🎯 To reach 80%
-            </span>
-
-            <strong>
-
-              ${
-                needed === 0
-
-                  ? "Already ≥ 80%"
-
-                  : `Attend next
-                     ${needed}
-                     class${
-                       needed === 1
-                         ? ""
-                         : "es"
-                     }`
-              }
-
-            </strong>
-
-          </div>
-
-
-          <b
-            class="percent"
-            data-target="${percent}"
-          >
-            0%
-          </b>
-
-        </div>
-
-      `);
+      const denominator = total + nextClassUnits;
+      const presentNext = denominator ? ((present + nextClassUnits) / denominator) * 100 : 100;
+      const absentNext = denominator ? (present / denominator) * 100 : 0;
+      const needed = present >= 0.80 * total ? 0 : Math.ceil((0.80 * total - present) / (0.20 * nextClassUnits));
+      const colorClass = percent >= 80 ? 'green' : percent >= 65 ? 'yellow' : 'red';
+      const statusLabel = percent >= 80 ? 'On track' : percent >= 65 ? 'At risk' : 'Needs attention';
+      const safePercent = Math.max(0, Math.min(100, percent));
+      const subjectInitials = esc(String(subject).trim().slice(0, 2).toUpperCase());
+      const subjectName = esc(subject);
+      const targetText = needed === 0 ? 'Already at or above 80%' : 'Attend next ' + needed + ' class' + (needed === 1 ? '' : 'es');
+      cards.push(
+        '<article class="summary-card" data-subject-key="' + subjectName + '" data-percent="' + percent + '">' +
+          '<div class="summary-card-top">' +
+            '<div class="summary-subject">' +
+              '<span class="summary-subject-icon" aria-hidden="true">' + subjectInitials + '</span>' +
+              '<div class="summary-subject-copy"><h3>' + subjectName + '</h3>' +
+              '<p class="class-count">' + present + ' / ' + total + ' attendance units</p></div>' +
+            '</div>' +
+            '<div class="summary-score"><strong class="attendance-badge ' + colorClass + '">' + percent + '%</strong>' +
+            '<span class="summary-status ' + colorClass + '">' + statusLabel + '</span></div>' +
+          '</div>' +
+          '<div class="progress" role="progressbar" aria-label="' + subjectName + ' attendance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '">' +
+            '<div class="fill ' + colorClass + '" style="--target-width:' + safePercent + '%"></div>' +
+            '<span class="target-marker" aria-hidden="true" title="80% target"></span>' +
+          '</div>' +
+          '<div class="scenario-grid">' +
+            '<div class="scenario present-scenario"><span>Next class Present</span><strong>' + presentNext.toFixed(1) + '%</strong></div>' +
+            '<div class="scenario absent-scenario"><span>Next class Absent</span><strong>' + absentNext.toFixed(1) + '%</strong></div>' +
+          '</div>' +
+          '<div class="target-box"><span>◎ 80% target</span><strong>' + targetText + '</strong></div>' +
+        '</article>'
+      );
     }
-
-
-    // Display summary
-    summaryBox.innerHTML =
-      cards.join("");
-
-
-    // Animate percentages
-    animatePercent();
-
-
+    summaryBox.innerHTML = cards.join('');
   } catch (error) {
-
-    console.error(
-      "Attendance summary error:",
-      error
-    );
-
-
-    summaryBox.innerHTML =
-      `<div class="card center">
-        <h3>⚠️ Unable to load attendance</h3>
-        <p>
-          Please refresh the page.
-        </p>
-      </div>`;
-
-
+    console.error('Attendance summary error:', error);
+    summaryBox.innerHTML = '<div class="card center"><h3>Unable to load attendance</h3><p>Please refresh the page.</p></div>';
     throw error;
   }
 }
 
-
-// =====================================================
 // PERCENTAGE ANIMATION
 // =====================================================
 
