@@ -52,6 +52,7 @@ jobs:
           VERSION_NAME=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d '"' -f 2 | head -n 1)
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           UPDATE_JSON="app/build/outputs/apk/release/update.json"
+          APK_SHA256=$(sha256sum "$APK_PATH" | cut -d ' ' -f 1)
           TAG="v$VERSION_NAME"
 
           test -s "$APK_PATH"
@@ -63,7 +64,8 @@ jobs:
             "versionCode": $VERSION_CODE,
             "versionName": "$VERSION_NAME",
             "apkUrl": "https://github.com/vivekrout0709/attendance-hub-android/releases/latest/download/app-release.apk",
-            "releaseNotes": "Attendance Hub update. See the repository for the included changes."
+            "releaseNotes": "Attendance Hub update. See the repository for the included changes.",
+            "sha256": "$APK_SHA256"
           }
           EOF
 
