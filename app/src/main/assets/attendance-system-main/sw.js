@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./admin.html",
   "./css/style.css",
   "./js/pwa.js",
+  "./js/cache.js",
   "./js/attendance.js",
   "./js/firebase.js",
   "./js/auth.js",
