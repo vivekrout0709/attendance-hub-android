@@ -71,10 +71,10 @@
     const percent = total > 0 ? Math.round((present / total) * 100) : null;
     const ring = $("overallRing");
     const percentLabel = $("overallPercent");
-    const detail = $("overallTotal");
+    const detailText = $("overallTotal");
     if (ring && percent !== null) ring.style.setProperty("--progress", percent + "%");
     if (percentLabel) percentLabel.textContent = percent === null ? "—" : percent + "%";
-    if (detail) detail.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
+    if (detailText) detailText.textContent = total ? present + " / " + total + " attendance units" : "No attendance recorded yet";
 
     const attendanceRing = $("attendanceRing");
     const attendancePercent = $("attendancePercent");
