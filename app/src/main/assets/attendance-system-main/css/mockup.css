@@ -449,3 +449,87 @@ body.student-redesign .student-nav-item.active {
   letter-spacing: 1.2px;
   text-shadow: 0 0 12px rgba(182, 83, 255, .35);
 }
+
+
+/* Approved v1.0.9 polish: compact clock in the Home header only. */
+body.student-redesign .welcome-hero { position:relative; }
+body.student-redesign .hero-time-row {
+  position:absolute;z-index:5;top:10px;right:11px;
+  display:flex;align-items:center;gap:6px;max-width:57%;
+  margin:0;padding:5px 7px;border-radius:11px;
+  background:rgba(13,10,36,.72);border:1px solid rgba(218,184,255,.24);
+  box-shadow:0 5px 14px rgba(0,0,0,.14);backdrop-filter:blur(8px);
+}
+body.student-redesign .hero-time-row .hub-datetime-icon {
+  width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;
+  border-radius:7px;font-size:14px;color:#f2d9ff;
+  background:rgba(160,92,230,.2);border:1px solid rgba(220,181,255,.2);
+}
+body.student-redesign .hero-time-row .hub-datetime-copy {min-width:0;flex:1;}
+body.student-redesign .hero-time-row .hub-datetime-copy small {
+  display:block;color:#d4b8f4;font-size:6px;font-weight:850;letter-spacing:.9px;
+}
+body.student-redesign .hero-time-row .hub-datetime-copy p {
+  margin:1px 0 0;color:#fff;font-size:10px;font-weight:900;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+body.student-redesign .hero-time-row .hub-live-indicator {
+  flex:0 0 auto;padding:3px 4px;font-size:6px;gap:3px;
+}
+body.student-redesign .hero-time-row .hub-live-indicator i {width:5px;height:5px;}
+@media(max-width:380px) {
+  body.student-redesign .hero-time-row {top:8px;right:8px;max-width:58%;gap:4px;padding:4px 5px;}
+  body.student-redesign .hero-time-row .hub-datetime-copy p {font-size:9px;}
+  body.student-redesign .hero-time-row .hub-datetime-icon {width:19px;height:19px;flex-basis:19px;font-size:12px;}
+}
+
+/* Attendance tab: match the real summary-card markup so subject names stay visible. */
+body.student-redesign #summaryDetail .summary-card {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-items:stretch;gap:9px;padding:13px!important;
+}
+body.student-redesign #summaryDetail .summary-card-top {
+  display:flex!important;grid-column:1/-1;align-items:center;
+  justify-content:space-between;gap:10px;min-width:0;
+}
+body.student-redesign #summaryDetail .summary-subject {
+  display:flex!important;align-items:center;gap:9px;flex:1;min-width:0;
+}
+body.student-redesign #summaryDetail .summary-subject-copy {
+  display:block!important;flex:1;min-width:0;visibility:visible!important;opacity:1!important;
+}
+body.student-redesign #summaryDetail .summary-subject-copy h3 {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  margin:0!important;padding:0!important;border:0!important;
+  color:#fff!important;background:transparent!important;
+  font-size:14px!important;font-weight:850!important;line-height:1.25!important;
+  white-space:normal!important;overflow-wrap:anywhere;
+}
+body.student-redesign #summaryDetail .summary-score {
+  display:flex!important;flex:0 0 auto;align-items:flex-end;gap:4px;
+}
+body.student-redesign #summaryDetail .progress {
+  display:block!important;grid-column:1/-1;width:100%;margin:2px 0 0!important;
+}
+body.student-redesign #summaryDetail .class-count,
+body.student-redesign #summaryDetail .scenario-grid,
+body.student-redesign #summaryDetail .target-box {display:none!important;}
+body.student-redesign #summaryDetail .summary-card.open .class-count,
+body.student-redesign #summaryDetail .summary-card.open .target-box {display:block!important;}
+body.student-redesign #summaryDetail .summary-card.open .scenario-grid {display:grid!important;}
+body.student-redesign #summaryDetail .summary-card.open .class-count,
+body.student-redesign #summaryDetail .summary-card.open .scenario-grid,
+body.student-redesign #summaryDetail .summary-card.open .target-box {grid-column:1/-1;}
+/* Today's class cards use the saved attendance state, never a random accent. */
+body.student-redesign .today-class-card[data-status="present"] {
+  border-left-color:#35d99d!important;
+  background:linear-gradient(110deg,rgba(20,91,69,.38),rgba(20,18,47,.96))!important;
+}
+body.student-redesign .today-class-card[data-status="absent"] {
+  border-left-color:#ff668f!important;
+  background:linear-gradient(110deg,rgba(105,29,57,.38),rgba(20,18,47,.96))!important;
+}
+body.student-redesign .today-class-card[data-status="present"] .attendance-status,
+body.student-redesign .today-class-card[data-status="present"] .marked-note {color:#72edb7!important;}
+body.student-redesign .today-class-card[data-status="absent"] .attendance-status,
+body.student-redesign .today-class-card[data-status="absent"] .marked-note {color:#ff8eae!important;}
