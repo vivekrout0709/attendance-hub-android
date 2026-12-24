@@ -1,4 +1,4 @@
-const CACHE_NAME = "attendance-hub-shell-v11";
+const CACHE_NAME = "attendance-hub-shell-v12";
 const APP_SHELL = [
   "./index.html",
   "./attendance.html",
@@ -27,7 +27,6 @@ const APP_SHELL = [
   "./assets/lottie/login.json",
   "./assets/lottie/attendance-loader.json",
   "./assets/lottie/offline.json",
-  "./assets/lottie/attendance-hub-offline.json",
 ];
 
 self.addEventListener("install", (event) => {
