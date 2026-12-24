@@ -307,11 +307,14 @@ function updateWeeklyAttendanceCard(subject, status) {
     badge.textContent = status === "present" ? "Present" : "Absent";
   }
 
+  const units = Number(target.dataset.attendanceUnits || 1);
   const counts = { present: 0, absent: 0, pending: 0 };
-  todayCard.querySelectorAll(".weekly-class .class-status").forEach(item => {
-    if (item.classList.contains("present")) counts.present++;
-    else if (item.classList.contains("absent")) counts.absent++;
-    else if (item.classList.contains("not-marked")) counts.pending++;
+  todayCard.querySelectorAll(".weekly-class").forEach(row => {
+    const rowUnits = Number(row.dataset.attendanceUnits || 1);
+    const rowBadge = row.querySelector(".class-status");
+    if (rowBadge?.classList.contains("present")) counts.present += rowUnits;
+    else if (rowBadge?.classList.contains("absent")) counts.absent += rowUnits;
+    else if (rowBadge?.classList.contains("not-marked")) counts.pending += rowUnits;
   });
   const daySummary = todayCard.querySelector(".weekly-day-summary");
   if (daySummary) {
@@ -321,9 +324,9 @@ function updateWeeklyAttendanceCard(subject, status) {
   const presentTotal = document.querySelector(".week-stat-present strong");
   const absentTotal = document.querySelector(".week-stat-absent strong");
   const pendingTotal = document.querySelector(".week-stat-not-marked strong");
-  if (presentTotal) presentTotal.textContent = String(Number(presentTotal.textContent || 0) + (status === "present" ? 1 : 0));
-  if (absentTotal) absentTotal.textContent = String(Number(absentTotal.textContent || 0) + (status === "absent" ? 1 : 0));
-  if (pendingTotal) pendingTotal.textContent = String(Math.max(0, Number(pendingTotal.textContent || 0) - 1));
+  if (presentTotal) presentTotal.textContent = String(Number(presentTotal.textContent || 0) + (status === "present" ? units : 0));
+  if (absentTotal) absentTotal.textContent = String(Number(absentTotal.textContent || 0) + (status === "absent" ? units : 0));
+  if (pendingTotal) pendingTotal.textContent = String(Math.max(0, Number(pendingTotal.textContent || 0) - units));
 }
 
 function updateSummaryCardOptimistically(subject, status, units) {
@@ -341,7 +344,7 @@ function updateSummaryCardOptimistically(subject, status, units) {
   const colorClass = percent >= 80 ? "green" : percent >= 65 ? "yellow" : "red";
   const presentNext = ((present + units) / (total + units)) * 100;
   const absentNext = (present / (total + units)) * 100;
-  const needed = present >= 0.8 * total ? 0 : Math.ceil((0.8 * total - present) / 0.2);
+  const needed = present >= 0.8 * total ? 0 : Math.ceil((0.8 * total - present) / (0.2 * units));
 
   const badge = card.querySelector(".attendance-badge");
   const count = card.querySelector(".class-count");
@@ -552,29 +555,30 @@ async function loadWeeklyTimetable() {
         const subject = String(item?.subject || "").trim();
         if (!subject) return "";
         const time = String(item?.time || "").trim();
+        const units = getAttendanceUnits(subject);
         const status = statuses.get(normalizeSubject(subject));
         let statusLabel = "Not marked";
         let statusClass = "not-marked";
         if (status === "present") {
           statusLabel = "Present";
           statusClass = "present";
-          dayPresent++;
-          totals.present++;
+          dayPresent += units;
+          totals.present += units;
         } else if (status === "absent") {
           statusLabel = "Absent";
           statusClass = "absent";
-          dayAbsent++;
-          totals.absent++;
+          dayAbsent += units;
+          totals.absent += units;
         } else if (isFuture) {
           statusLabel = "Upcoming";
           statusClass = "upcoming";
         } else {
-          dayUnmarked++;
-          totals.notMarked++;
+          dayUnmarked += units;
+          totals.notMarked += units;
         }
-        totals.scheduled++;
+        totals.scheduled += units;
         return `
-          <div class="weekly-class weekly-class-${statusClass}" data-subject-key="${esc(normalizeSubject(subject))}">
+          <div class="weekly-class weekly-class-${statusClass}" data-subject-key="${esc(normalizeSubject(subject))}" data-attendance-units="${units}">
             <span class="weekly-class-number">${index + 1}</span>
             <div class="weekly-class-copy">
               <strong>${esc(subject)}</strong>
@@ -585,7 +589,7 @@ async function loadWeeklyTimetable() {
         `;
       }).join("");
 
-      const countLabel = entries.filter((item) => String(item?.subject || "").trim()).length;
+      const countLabel = entries.reduce((sum, item) => sum + (String(item?.subject || "").trim() ? getAttendanceUnits(item.subject) : 0), 0);
       const dayState = countLabel
         ? `${dayPresent} present · ${dayAbsent} absent${dayUnmarked ? ` · ${dayUnmarked} not marked` : ""}`
         : "Free day";
@@ -844,7 +848,7 @@ async function renderSummaryCards() {
           ? 0
           : Math.ceil(
               (0.80 * total - present) /
-              0.20
+              (0.20 * nextClassUnits)
             );
 
 
