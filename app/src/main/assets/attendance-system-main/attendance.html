@@ -16,6 +16,13 @@
   <script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.12.4/dist/dotlottie-wc.js"></script>
 </head>
 <body class="bg student-redesign">
+  <div class="hub-weather-scene" id="hubWeatherScene" aria-hidden="true">
+    <span class="scene-orb"></span>
+    <span class="scene-stars"></span>
+    <span class="scene-clouds"></span>
+    <span class="scene-rain"></span>
+    <span class="scene-fog"></span>
+  </div>
   <div class="student-shell">
     <header class="student-topbar">
       <div class="student-brand">
@@ -40,18 +47,29 @@
             <span class="hero-section-pill" id="heroSection">SECTION · —</span>
           </div>
           <div class="hero-artwork" aria-hidden="true">
-            <span class="hero-moon"></span>
+            <span class="hero-sky-orb" aria-hidden="true"></span>
             <img class="hero-mascot" src="assets/images/student-mascot.webp" alt="" loading="eager" decoding="async">
           </div>
         </section>
 
-        <section class="hub-datetime-card" aria-label="Current local date and time">
-          <span class="hub-datetime-icon" aria-hidden="true">◷</span>
-          <div class="hub-datetime-copy">
-            <small>YOUR LOCAL DATE &amp; TIME</small>
-            <p id="liveDateTime">Loading current date and time…</p>
+        <section class="hub-datetime-card" aria-label="Current local date, time and weather">
+          <div class="hub-datetime-row">
+            <span class="hub-datetime-icon" aria-hidden="true">◷</span>
+            <div class="hub-datetime-copy">
+              <small>YOUR LOCAL DATE &amp; TIME</small>
+              <p id="liveDateTime">Loading current date and time…</p>
+            </div>
+            <span class="hub-live-indicator"><i></i> LIVE</span>
           </div>
-          <span class="hub-live-indicator"><i></i> LIVE</span>
+          <div class="hub-weather-strip" id="hubWeatherStrip" aria-live="polite">
+            <span class="hub-weather-icon" id="hubWeatherIcon" aria-hidden="true">☀️</span>
+            <div class="hub-weather-copy">
+              <strong id="hubWeatherTemperature">--°C</strong>
+              <small id="hubWeatherCondition">Loading local weather…</small>
+            </div>
+            <span class="hub-weather-place" id="hubWeatherPlace">Bhubaneswar</span>
+            <a class="hub-weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" aria-label="Weather data by Open-Meteo">Weather data</a>
+          </div>
         </section>
 
         <p id="sundayMsg" class="center muted" style="display:none;"></p>
@@ -256,6 +274,7 @@
   </div>
 
   <script src="js/student-ui.js"></script>
+  <script src="js/weather-theme.js" defer></script>
   <script type="module" src="js/attendance.js"></script>
   <script src="js/pwa.js" defer></script>
   <script>
