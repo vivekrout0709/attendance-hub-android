@@ -373,6 +373,7 @@ window.saveTimetable=async()=>{
   }
   await setDoc(doc(db,"timetables",section),{...data,updatedAt:new Date(),updatedBy:uid},{merge:true});
   writeCache(`timetable:${section}`,{...data,updatedAt:new Date(),updatedBy:uid});
+  clearCache(`studentTimetable:${section}`);
   currentData=data; alert(`Timetable saved for ${section}.`);
 };
 
