@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Hub</title>
+  <meta name="theme-color" content="#111a29">
+  <meta name="description" content="Your personal student attendance dashboard and weekly attendance planner.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body class="bg">
+<header class="app-header">
+  <div class="app-brand">
+    <span class="app-brand-icon" aria-hidden="true">A</span>
+    <div><h1>Attendance Hub</h1><p>Student workspace</p></div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="install-app-btn" id="installAppButton">＋ Install app</button>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<section class="dashboard-hero" aria-label="Welcome and quick actions">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="status-dot"></span> STUDENT SPACE <span class="eyebrow-divider">/</span> YOUR ACADEMIC HUB</span>
+    <h2 id="welcomeName">Welcome 👋</h2>
+    <div class="hero-meta"><span class="hero-date-icon">◷</span><p id="liveDateTime" class="live-time"></p><span id="heroSection" class="hero-section">SECTION · —</span></div>
+    <div class="hero-actions"><button class="hero-primary" type="button" onclick="showDashboardTab('weeklyTab', document.getElementById('weeklyTabButton'))">View this week <span aria-hidden="true">↗</span></button><button class="hero-secondary" type="button" onclick="document.getElementById('summary').scrollIntoView({behavior:'smooth',block:'start'})">Attendance insights <span aria-hidden="true">↓</span></button></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="hero-orb"><span>✦</span></div>
+    <div class="attendance-lottie-wrap">
+      <lottie-player class="attendance-lottie" src="assets/lottie/attendance-loader.json" background="transparent" speed="0.75" loop autoplay></lottie-player>
+    </div>
+    <div class="hero-art-caption"><span class="art-caption-dot"></span> STAY ON TRACK</div>
+  </div>
+</section>
+
+<p id="sundayMsg" class="center muted" style="display:none;">Today is Sunday 🎉 Have a fun day!</p>
+
+<nav class="dashboard-tabs" role="tablist" aria-label="Student dashboard sections">
+  <button type="button" class="dashboard-tab active" role="tab" aria-selected="true" aria-controls="dashboardTab" id="dashboardTabButton" onclick="showDashboardTab('dashboardTab', this)">📊 Dashboard</button>
+  <button type="button" class="dashboard-tab" role="tab" aria-selected="false" aria-controls="weeklyTab" id="weeklyTabButton" onclick="showDashboardTab('weeklyTab', this)">📅 Weekly Attendance</button>
+</nav>
+
+<div id="dashboardTab" class="tab-panel">
+  <div class="container" id="today"></div>
+  <div class="attendance-info">
+    <div class="info-icon">📊</div>
+    <div>
+      <h2>Attendance Planner</h2>
+      <p>See today's <b>Present</b>/<b>Absent</b> impact and how many classes you need to reach <b>80%</b>.</p>
+    </div>
+  </div>
+  <h2 class="center">Per Subject Attendance</h2>
+  <div class="container" id="summary"></div>
+</div>
+
+<section class="weekly-section tab-panel" id="weeklyTab" aria-labelledby="weeklyTitle" hidden>
+  <div class="weekly-heading">
+    <div><span class="eyebrow">YOUR WEEK AT A GLANCE</span><h2 id="weeklyTitle">Weekly attendance</h2><p>Track attendance class by class across your week.</p></div>
+    <span id="weeklySectionBadge" class="section-chip">SEC: ...</span>
+  </div>
+  <div class="week-toolbar">
+    <div class="week-switcher" aria-label="Choose week">
+      <button type="button" class="week-arrow" aria-label="Previous week" onclick="changeWeek(-1)">‹</button>
+      <div class="week-range"><span class="week-range-label" id="weekRangeLabel">This week</span><small>MONDAY – SUNDAY</small></div>
+      <button type="button" class="week-arrow" id="nextWeekButton" aria-label="Next week" onclick="changeWeek(1)" disabled>›</button>
+    </div>
+    <button class="today-jump" type="button" onclick="jumpToToday()"><span aria-hidden="true">◎</span> Current week</button>
+  </div>
+  <div class="week-stats" id="weekStats" aria-live="polite">
+    <div class="week-stat"><span class="stat-dot present-dot"></span><div><strong>—</strong><small>Present</small></div></div>
+    <div class="week-stat"><span class="stat-dot absent-dot"></span><div><strong>—</strong><small>Absent</small></div></div>
+    <div class="week-stat"><span class="stat-dot pending-dot"></span><div><strong>—</strong><small>Not marked</small></div></div>
+    <div class="week-stat"><span class="stat-dot scheduled-dot"></span><div><strong>—</strong><small>Scheduled</small></div></div>
+  </div>
+  <div class="timetable-tools"><label class="timetable-search"><span aria-hidden="true">⌕</span><input id="timetableSearch" type="search" placeholder="Search subject or day…" aria-label="Search weekly attendance by subject or day"><kbd>SEARCH</kbd></label><span id="timetableCount" class="timetable-count">Your week</span></div>
+  <div id="weeklyTimetable" class="weekly-grid"><div class="card center">Loading weekly attendance…</div></div>
+  <p class="week-footnote"><span aria-hidden="true">ⓘ</span> Upcoming classes are shown separately. “Not marked” means no attendance record was found for that class.</p>
+</section>
+
+<div class="whatsapp" onclick="openWAModal()"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"></div>
+<div id="waModal" class="wa-modal">
+  <div class="wa-box">
+    <h3>WhatsApp Support</h3>
+    <input id="waReg" placeholder="Register Number">
+    <input id="waName" placeholder="Your Name">
+    <button onclick="sendWhatsApp()">Send</button>
+    <button class="cancel" onclick="closeWAModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="made-by">© 2026 Made by <b>VIVEK™</b></div>
+<script type="module" src="js/attendance.js"></script>
+<script src="js/pwa.js" defer></script>
+<script>
+function jumpToToday() {
+  if (typeof window.changeWeek === 'function') window.changeWeek(0);
+  showDashboardTab('weeklyTab', document.getElementById('weeklyTabButton'));
+  requestAnimationFrame(() => {
+    const todayCard = document.querySelector('.weekly-day.is-today');
+    if (todayCard) todayCard.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+}
+function filterTimetable() {
+  const query = (document.getElementById('timetableSearch')?.value || '').trim().toLowerCase();
+  const cards = [...document.querySelectorAll('#weeklyTimetable .weekly-day')];
+  let visible = 0;
+  cards.forEach(card => {
+    const match = !query || card.textContent.toLowerCase().includes(query);
+    card.hidden = !match;
+    if (match) visible++;
+  });
+  const count = document.getElementById('timetableCount');
+  if (count) count.textContent = query ? `${visible} day${visible === 1 ? '' : 's'} found` : '7 days · Monday–Sunday';
+}
+document.getElementById('timetableSearch')?.addEventListener('input', filterTimetable);
+function showDashboardTab(panelId, button) {
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    const isActive = panel.id === panelId;
+    panel.hidden = !isActive;
+    panel.classList.remove('tab-panel-enter');
+    if (isActive) {
+      // Restart the entry animation whenever a tab is opened.
+      void panel.offsetWidth;
+      panel.classList.add('tab-panel-enter');
+    }
+  });
+  document.querySelectorAll('.dashboard-tab[role="tab"]').forEach(tab => {
+    const active = tab === button;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  // Keep the page position steady while switching tabs.
+}
+function openWAModal() {
+  document.getElementById("waModal").style.display = "flex";
+  const roll = localStorage.getItem("roll");
+  if (roll) document.getElementById("waReg").value = roll;
+}
+function closeWAModal() { document.getElementById("waModal").style.display = "none"; }
+function sendWhatsApp() {
+  const reg = document.getElementById("waReg").value.trim();
+  const name = document.getElementById("waName").value.trim();
+  if (!reg || !name) return alert("Fill all details");
+  const message = `Hello Support Team 👋\nReg No: ${reg}\nName: ${name}\n\nI need help regarding attendance.`;
+  window.open("https://wa.me/919337112750?text=" + encodeURIComponent(message), "_blank");
+  closeWAModal();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.AttendanceHub" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/app_green</item>
+        <item name="android:statusBarColor">@color/app_navy</item>
+        <item name="android:navigationBarColor">@color/app_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/app_navy</item>
+    </style>
+</resources>
