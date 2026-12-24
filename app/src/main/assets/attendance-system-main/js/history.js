@@ -1,7 +1,7 @@
 import { db } from "./firebase.js";
 import { readCache, writeCache } from "./cache.js";
 import {
-  doc, getDoc, collection, collectionGroup, getDocs, query, where,
+  doc, getDoc, collection, collectionGroup, getDocs, query, where, orderBy,
   writeBatch, arrayUnion, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
@@ -54,7 +54,7 @@ async function backfillLegacyHistoryOnce() {
   if (marker.exists() && marker.data().historyIndexVersion === 1) return;
 
   const datesSnapshot = await getDocs(collection(db, "attendance"));
-  const dates = datesSnapshot.docs.filter(dateDoc => dateDoc.id !== "0000-00-00");
+  const dates = datesSnapshot.docs.filter(dateDoc => dateDoc.id !== "0000-00-00").sort((a, b) => a.id.localeCompare(b.id));
 
   for (let offset = 0; offset < dates.length; offset += 8) {
     const group = dates.slice(offset, offset + 8);
@@ -78,7 +78,7 @@ async function backfillLegacyHistoryOnce() {
       if (!result.entries.length) return;
       const parentRef = doc(db, "attendance", result.date, "students", roll);
       batch.set(parentRef, {
-        uid, roll, historyEntries: arrayUnion(...result.entries)
+        uid, roll, historyEntries: arrayUnion(...result.entries), lastAttendanceDate: result.date
       }, { merge: true });
       writes++;
     });
@@ -99,7 +99,8 @@ async function loadHistoryRecords() {
   await backfillLegacyHistoryOnce();
   const recordsQuery = query(
     collectionGroup(db, "students"),
-    where("uid", "==", uid)
+    where("uid", "==", uid),
+    orderBy("lastAttendanceDate", "desc")
   );
   const snapshot = await getDocs(recordsQuery);
   const records = [];
