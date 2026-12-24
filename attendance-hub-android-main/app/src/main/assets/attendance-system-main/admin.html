@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111a29">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>Admin Dashboard</title><link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin bg">
+<header><div><h1>Admin Dashboard</h1><span class="section-chip">CONTROL CENTER</span></div><button class="logout-btn" onclick="logout()">Logout</button></header>
+
+<div class="container admin-container">
+  <div class="welcome-card"><h2>Welcome, Admin 👋</h2><p class="muted">Manage sections, timetables and holidays</p></div>
+
+  <div class="admin-grid">
+    <section class="card admin-card">
+      <h3>📚 Section Management</h3>
+      <p class="admin-help">Create a section first. Students will see only configured sections during signup.</p>
+      <div class="admin-row"><input id="sectionName" type="text" placeholder="Example: 24E1P1"><button class="save-btn" onclick="saveSection()">Add / Update</button></div>
+      <div class="admin-row"><select id="sectionSelect" onchange="loadTimetable()"><option value="">Select section</option></select><button class="delete-btn" onclick="deleteSection()">Delete Section</button></div>
+      <div id="sectionStatus" class="admin-status"></div>
+    </section>
+
+    <section class="card admin-card admin-card-full attendance-adjustment-card">
+      <div class="adjustment-card-heading">
+        <div>
+          <h3>🎯 Individual Attendance Adjustment</h3>
+          <p class="admin-help">Correct a student's attended and total class counts for a selected subject. Changes appear in that student's attendance insights.</p>
+        </div>
+        <span class="adjustment-admin-tag">ADMIN ONLY</span>
+      </div>
+
+      <div class="adjustment-select-grid">
+        <div class="adjustment-field">
+          <label for="attendanceSectionSelect">Section</label>
+          <select id="attendanceSectionSelect" onchange="loadAdjustmentStudents()">
+            <option value="">Select section</option>
+          </select>
+        </div>
+        <div class="adjustment-field">
+          <label for="attendanceStudentSelect">Student</label>
+          <select id="attendanceStudentSelect" onchange="loadSelectedStudentAttendance()" disabled>
+            <option value="">Select a section first</option>
+          </select>
+        </div>
+        <div class="adjustment-field">
+          <label for="attendanceSubjectSelect">Subject</label>
+          <select id="attendanceSubjectSelect" onchange="loadSelectedSubjectCounts()" disabled>
+            <option value="">Select a student first</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="adjustmentEmpty" class="adjustment-empty" role="status">Choose a section, student and subject to edit attendance.</div>
+
+      <div id="adjustmentEditor" class="adjustment-editor" hidden>
+        <div class="adjustment-student-banner">
+          <div class="adjustment-avatar" id="adjustmentAvatar">S</div>
+          <div class="adjustment-student-copy">
+            <strong id="adjustmentStudentName">Student</strong>
+            <span id="adjustmentStudentMeta">Registration number · Section</span>
+          </div>
+          <div class="adjustment-current-percent" id="adjustmentCurrentPercent">0%</div>
+        </div>
+
+        <div class="adjustment-count-grid">
+          <div class="adjustment-field">
+            <label for="adjustedPresent">Attended classes</label>
+            <input id="adjustedPresent" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 24">
+            <small>Number of classes attended</small>
+          </div>
+          <div class="adjustment-field">
+            <label for="adjustedTotal">Total classes</label>
+            <input id="adjustedTotal" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 36">
+            <small>Number of classes conducted</small>
+          </div>
+        </div>
+
+        <div class="adjustment-preview" aria-live="polite">
+          <span>Updated attendance percentage</span>
+          <strong id="adjustmentPreview">0%</strong>
+          <div class="adjustment-progress"><span id="adjustmentProgressFill"></span></div>
+          <small id="adjustmentValidation">Enter valid class counts.</small>
+        </div>
+
+        <div class="adjustment-footer">
+          <p class="adjustment-history-note">This updates the subject summary and attendance insights. It does not create or rewrite daily attendance history entries.</p>
+          <button type="button" class="save-btn adjustment-save-btn" id="saveAdjustmentButton" onclick="saveStudentAttendance()">💾 Save attendance</button>
+        </div>
+        <p id="adjustmentStatus" class="admin-status adjustment-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card admin-card">
+      <h3>🕐 Timetable Management</h3>
+      <p class="admin-help">Add subject and time for each day. Changes save to <b>timetables/{section}</b>.</p>
+      <div class="admin-row"><select id="timetableSection" onchange="syncSectionSelectors();loadTimetable()"><option value="">Select section</option></select></div>
+      <div id="timetableEditor" class="timetable-editor"></div>
+      <button class="save-btn full-btn" onclick="saveTimetable()">💾 Save Timetable</button>
+    </section>
+
+    <section class="card admin-card">
+      <h3>🏖 Holiday Management</h3>
+      <label class="radio-line"><input type="radio" name="mode" value="single" checked onchange="toggleHolidayMode()"> Today / Single Date</label>
+      <label class="radio-line"><input type="radio" name="mode" value="range" onchange="toggleHolidayMode()"> Date Range</label>
+      <input type="date" id="startDate">
+      <input type="date" id="endDate" style="display:none">
+      <input type="text" id="reason" placeholder="Reason (optional)">
+      <button class="save-btn full-btn" onclick="saveHoliday()">Save Holiday</button>
+      <button class="delete-btn full-btn" onclick="deleteHoliday()">Delete Holiday</button>
+    </section>
+  </div>
+</div>
+<div class="made-by">© 2026 Made by <b>VIVEK™</b></div>
+<script type="module" src="js/admin.js"></script>
+<script>async function logout(){localStorage.clear(); try { const {auth}=await import("js/firebase.js"); const {signOut}=await import("https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js"); await signOut(auth); } catch(e) { console.error(e); } location.replace("index.html"); }</script>
+<script src="js/pwa.js" defer></script>
+</body></html>
